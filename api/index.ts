@@ -46,4 +46,4 @@ app.use('/', publicRouter);
 // Central Error Handler
 app.use(errorHandler);
 
-export default app;
+export default async function handler(req: any, res: any) { await initializeJsonDatabase().catch(() => {}); return (app as any)(req, res); }
