@@ -1,7 +1,7 @@
-import bcrypt from 'bcryptjs';
+
 import { JsonDatabase } from './jsonDatabase';
 import { 
-  AdminUser, 
+   
   AboutPageData, 
   ContactSettingsData, 
   SettingsData, 
@@ -19,50 +19,6 @@ import { mockNewsArticles } from '../../src/data/mockNews';
 export async function initializeJsonDatabase(forceDiskWrite: boolean = false): Promise<void> {
   await JsonDatabase.ensureDirectories();
 
-  // 1. Admins
-  const existingAdmins = await JsonDatabase.findAll<AdminUser>('admins');
-  const adminUsername = process.env.ADMIN_USERNAME || 'mirishfaqahmad';
-  const adminPassword = process.env.ADMIN_INITIAL_PASSWORD || 'AAshfAAq;';
-  const adminEmail = process.env.ADMIN_EMAIL || 'admin@scholarbridge.org';
-
-  const passwordHash = await bcrypt.hash(adminPassword, 10);
-  const existingIndex = existingAdmins.findIndex((a) => a.username === adminUsername);
-
-  if (existingIndex >= 0) {
-    existingAdmins[existingIndex].passwordHash = passwordHash;
-    existingAdmins[existingIndex].status = 'active';
-    await JsonDatabase.writeData('admins', existingAdmins);
-    console.log(`[Init] SuperAdmin credentials refreshed: ${adminUsername}`);
-  } else {
-    const superAdmin: AdminUser = {
-      id: 'admin-super-01',
-      username: adminUsername,
-      email: adminEmail,
-      passwordHash,
-      role: 'superadmin',
-      permissions: [
-        'all',
-        'manage_scholarships',
-        'manage_universities',
-        'manage_countries',
-        'manage_categories',
-        'manage_posts',
-        'manage_media',
-        'manage_settings',
-        'manage_seo',
-        'manage_ads',
-        'manage_messages',
-        'manage_admins',
-        'manage_backups'
-      ],
-      status: 'active',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      lastLogin: null
-    };
-    await JsonDatabase.writeData('admins', [superAdmin, ...existingAdmins]);
-    console.log(`[Init] SuperAdmin created: ${adminUsername}`);
-  }
 
   // 2. Scholarships
   if (forceDiskWrite || (await JsonDatabase.findAll('scholarships')).length === 0) {
