@@ -1,4 +1,4 @@
-import { Scholarship } from '../types'; import { scholarships2027 } from './scholarships2027';
+import { Scholarship } from '../types'; import { scholarships2027 } from './scholarships2027.js';
 
 export const mockScholarships: Scholarship[] = [...scholarships2027,
   {
