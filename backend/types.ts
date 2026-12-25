@@ -404,3 +404,6 @@ export interface SubscriberRecord {
   categories?: string[];
   source?: string;
 }
+
+// Banner/poster image fields (canonical: imageUrl; aliases kept in sync).
+export interface ScholarshipRecord { imageUrl?: string; bannerImage?: string; featuredImage?: string; bannerSource?: 'generated' | 'upload' | 'url'; }
