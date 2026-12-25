@@ -193,7 +193,7 @@ export const AdminDashboardHome: React.FC = () => {
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-slate-950">
                 JSON Database Active
               </span>
-              <span className="text-xs text-slate-400">All data stored in /backend/data/*.json</span>
+              <span className="text-xs text-slate-400">All data stored in /MongoDB collections</span>
             </div>
             <h2 className="text-xl font-black tracking-tight">Website Control Panel</h2>
             <p className="text-xs text-slate-300 max-w-xl">

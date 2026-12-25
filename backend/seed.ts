@@ -4,7 +4,7 @@ async function runSeed() {
   console.log('🌱 [Seed] Starting ScholarBridge MongoDB seed...');
   try {
     await initializeDatabase(true);
-    console.log('✅ [Seed] Database seeded successfully into backend/data/');
+    console.log('✅ [Seed] Database seeded successfully into MongoDB');
     process.exit(0);
   } catch (err) {
     console.error('❌ [Seed] Error during seeding:', err);

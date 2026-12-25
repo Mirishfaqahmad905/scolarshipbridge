@@ -142,7 +142,7 @@ export const AdminBackupsPage: React.FC = () => {
         <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
           <div className="p-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-              Active Storage Collections (/backend/data/*.json)
+              Active Storage Collections (/MongoDB collections)
             </h4>
             <span className="text-xs font-mono text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full font-bold">
               100% JSON Engine (No MongoDB)

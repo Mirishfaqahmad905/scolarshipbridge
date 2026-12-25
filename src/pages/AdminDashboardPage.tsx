@@ -364,7 +364,7 @@ export const AdminDashboardPage: React.FC = () => {
             <span>ScholarBridge MongoDB CMS Engine</span>
           </div>
           <h1 className="text-2xl font-black text-white">Administrator Control Portal</h1>
-          <p className="text-xs text-slate-300 mt-1">Direct CRUD operations stored safely in <code className="bg-black/40 px-1.5 py-0.5 rounded text-amber-300 font-mono">backend/data/*.json</code></p>
+          <p className="text-xs text-slate-300 mt-1">Direct CRUD operations stored safely in <code className="bg-black/40 px-1.5 py-0.5 rounded text-amber-300 font-mono">MongoDB collections</code></p>
         </div>
 
         <button
@@ -525,7 +525,7 @@ export const AdminDashboardPage: React.FC = () => {
               <span>Base64 Image Upload & Storage</span>
             </h3>
             <p className="text-xs text-slate-500">
-              Selected images are converted into Base64 format in your browser and stored directly inside <code className="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-600 font-mono">backend/data/media.json</code>.
+              Selected images are converted into Base64 format in your browser and stored directly inside <code className="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-600 font-mono">MongoDB (media collection)</code>.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

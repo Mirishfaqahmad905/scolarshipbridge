@@ -78,7 +78,7 @@ export const AdminSettingsPage: React.FC = () => {
         <div className="flex items-center justify-between p-4 bg-white rounded-3xl border border-slate-200 shadow-xs">
           <div>
             <h3 className="text-sm font-bold text-slate-900">Platform Preferences</h3>
-            <p className="text-xs text-slate-500">Persisted safely into /backend/data/settings.json</p>
+            <p className="text-xs text-slate-500">Persisted safely into MongoDB (settings collection)</p>
           </div>
 
           <button
