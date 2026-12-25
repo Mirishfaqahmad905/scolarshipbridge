@@ -191,3 +191,6 @@
 
 ## MongoDB Backend
 Primary database is MongoDB Atlas via Mongoose (`backend/db/mongoose.ts`, models in `backend/models/` for scholarships/admins/bannerUploads plus generic collections). Set `MONGODB_URI` (and optional `MONGODB_DB=scholarshipbridge`) in Vercel env only - never commit it. On first connect empty collections are seeded (47 scholarships incl. 2027 set); `npm run db:seed` runs the same idempotent seed/migration. Until `MONGODB_URI` is supplied the API serves a labelled in-memory fallback; `GET /api/health` reports `database.mode` as `mongodb` or `fallback-memory`. Banner uploads: `GET/POST/DELETE /api/admin/banner-uploads` (admin auth, stored in MongoDB). Backups are MongoDB snapshots, not files.
+
+Production note: the live deployment reads MONGODB_URI from Vercel environment variables and serves data from MongoDB Atlas.
+
