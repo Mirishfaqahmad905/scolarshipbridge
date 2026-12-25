@@ -12,7 +12,7 @@ const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g,
 function wrap(text: string, max: number, lines: number): string[] { const out: string[] = []; let cur = ''; for (const w of String(text || 'Scholarship').split(/\s+/)) { if ((cur + ' ' + w).trim().length > max && cur) { out.push(cur); cur = w; if (out.length === lines) break; } else cur = (cur + ' ' + w).trim(); } if (cur && out.length < lines) out.push(cur); return out; }
 export function scholarshipBannerSvg(r: Record<string, any>): string {
   const seed = String(r.id || r.title || 'scholarship'); let h = 0; for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-  const hue = h % 360; const hue2 = (hue + 55) % 360;
+  const hue = (h * 137) % 360; const hue2 = (hue + 55) % 360;
   const tspans = wrap(r.title || 'Scholarship Opportunity', 30, 3).map((l, i) => '<tspan x="70" dy="' + (i === 0 ? 0 : 58) + '">' + esc(l) + '</tspan>').join('');
   const meta = [r.country, r.fundingType || r.funding, r.degreeLevel || (Array.isArray(r.degreeLevels) ? r.degreeLevels[0] : '')].filter(Boolean).join('  |  ');
   return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="' + esc(r.title || 'Scholarship') + '">'
