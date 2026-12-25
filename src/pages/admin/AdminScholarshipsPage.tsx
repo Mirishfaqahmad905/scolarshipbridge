@@ -93,7 +93,7 @@ export const AdminScholarshipsPage: React.FC = () => {
       addToast({
         type: 'error',
         title: 'Fetch Error',
-        message: 'Could not load scholarships from JSON database.'
+        message: 'Could not load scholarships from MongoDB.'
       });
     } finally {
       setIsLoading(false);

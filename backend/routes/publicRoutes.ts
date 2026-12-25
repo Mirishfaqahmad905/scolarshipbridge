@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { JsonDatabase } from '../services/jsonDatabase.js'; import { withBanner, scholarshipBannerSvg } from '../services/banner.js';
+import { Database } from '../services/database.js'; import { withBanner, scholarshipBannerSvg } from '../services/banner.js';
 import { 
   ScholarshipRecord, 
   PostRecord, 
@@ -26,7 +26,7 @@ export const publicRouter = Router();
 // ==========================================
 publicRouter.get('/scholarships', async (req: Request, res: Response) => {
   try {
-    const list = (await JsonDatabase.findAll<ScholarshipRecord>('scholarships')).map((s:any)=>withBanner(s));
+    const list = (await Database.findAll<ScholarshipRecord>('scholarships')).map((s:any)=>withBanner(s));
     
     // Query params
     const search = ((req.query.search || req.query.q || '') as string).toLowerCase().trim();
@@ -176,7 +176,7 @@ publicRouter.get('/scholarships', async (req: Request, res: Response) => {
 publicRouter.get('/scholarships/:slug', async (req: Request, res: Response) => {
   try {
     const { slug } = req.params;
-    const list = (await JsonDatabase.findAll<ScholarshipRecord>('scholarships')).map((s:any)=>withBanner(s));
+    const list = (await Database.findAll<ScholarshipRecord>('scholarships')).map((s:any)=>withBanner(s));
     const item = list.find((s) => s.slug === slug || s.id === slug);
 
     if (!item) {
@@ -186,7 +186,7 @@ publicRouter.get('/scholarships/:slug', async (req: Request, res: Response) => {
 
     // Increment view count asynchronously
     item.views = (item.views || 0) + 1;
-    JsonDatabase.update<ScholarshipRecord>('scholarships', item.id, { views: item.views }).catch(() => {});
+    Database.update<ScholarshipRecord>('scholarships', item.id, { views: item.views }).catch(() => {});
 
     res.json({ success: true, data: item });
   } catch (err: any) {
@@ -199,7 +199,7 @@ publicRouter.get('/scholarships/:slug', async (req: Request, res: Response) => {
 // ==========================================
 publicRouter.get('/posts', async (req: Request, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<PostRecord>('posts');
+    const list = await Database.findAll<PostRecord>('posts');
     const category = req.query.category as string;
     const search = ((req.query.search || '') as string).toLowerCase();
 
@@ -221,7 +221,7 @@ publicRouter.get('/posts', async (req: Request, res: Response) => {
 publicRouter.get('/posts/:slug', async (req: Request, res: Response) => {
   try {
     const { slug } = req.params;
-    const list = await JsonDatabase.findAll<PostRecord>('posts');
+    const list = await Database.findAll<PostRecord>('posts');
     const item = list.find((p) => p.slug === slug || p.id === slug);
 
     if (!item) {
@@ -230,7 +230,7 @@ publicRouter.get('/posts/:slug', async (req: Request, res: Response) => {
     }
 
     item.views = (item.views || 0) + 1;
-    JsonDatabase.update<PostRecord>('posts', item.id, { views: item.views }).catch(() => {});
+    Database.update<PostRecord>('posts', item.id, { views: item.views }).catch(() => {});
 
     res.json({ success: true, data: item });
   } catch (err: any) {
@@ -243,7 +243,7 @@ publicRouter.get('/posts/:slug', async (req: Request, res: Response) => {
 // ==========================================
 publicRouter.get('/universities', async (_req: Request, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<UniversityRecord>('universities');
+    const list = await Database.findAll<UniversityRecord>('universities');
     res.json({ success: true, data: list });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -255,7 +255,7 @@ publicRouter.get('/universities', async (_req: Request, res: Response) => {
 // ==========================================
 publicRouter.get('/countries', async (_req: Request, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<CountryRecord>('countries');
+    const list = await Database.findAll<CountryRecord>('countries');
     res.json({ success: true, data: list });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -267,7 +267,7 @@ publicRouter.get('/countries', async (_req: Request, res: Response) => {
 // ==========================================
 publicRouter.get('/categories', async (_req: Request, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<CategoryRecord>('categories');
+    const list = await Database.findAll<CategoryRecord>('categories');
     const active = list.filter((c) => c.status !== 'inactive').sort((a, b) => (a.position || 0) - (b.position || 0));
     res.json({ success: true, data: active });
   } catch (err: any) {
@@ -280,7 +280,7 @@ publicRouter.get('/categories', async (_req: Request, res: Response) => {
 // ==========================================
 publicRouter.get('/about', async (_req: Request, res: Response) => {
   try {
-    const data = await JsonDatabase.readData<AboutPageData>('about');
+    const data = await Database.readData<AboutPageData>('about');
     res.json({ success: true, data });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -292,7 +292,7 @@ publicRouter.get('/about', async (_req: Request, res: Response) => {
 // ==========================================
 publicRouter.get('/contact/settings', async (_req: Request, res: Response) => {
   try {
-    const data = await JsonDatabase.readData<ContactSettingsData>('contact');
+    const data = await Database.readData<ContactSettingsData>('contact');
     res.json({ success: true, data });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -321,7 +321,7 @@ publicRouter.post('/contact/messages', async (req: Request, res: Response) => {
       updatedAt: new Date().toISOString()
     };
 
-    const created = await JsonDatabase.create('contactMessages', newMessage);
+    const created = await Database.create('contactMessages', newMessage);
 
     res.status(201).json({
       success: true,
@@ -338,7 +338,7 @@ publicRouter.post('/contact/messages', async (req: Request, res: Response) => {
 // ==========================================
 publicRouter.get('/social', async (req: Request, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<SocialMediaRecord>('socialMedia');
+    const list = await Database.findAll<SocialMediaRecord>('socialMedia');
     const location = req.query.location as string;
 
     const enabled = list
@@ -357,7 +357,7 @@ publicRouter.get('/social', async (req: Request, res: Response) => {
 // ==========================================
 publicRouter.get('/settings', async (_req: Request, res: Response) => {
   try {
-    const data = await JsonDatabase.readData<SettingsData>('settings');
+    const data = await Database.readData<SettingsData>('settings');
     res.json({ success: true, data });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -369,7 +369,7 @@ publicRouter.get('/settings', async (_req: Request, res: Response) => {
 // ==========================================
 publicRouter.get('/navigation', async (_req: Request, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<NavigationRecord>('navigation');
+    const list = await Database.findAll<NavigationRecord>('navigation');
     const enabled = list.filter((n) => n.enabled).sort((a, b) => (a.position || 0) - (b.position || 0));
     res.json({ success: true, data: enabled });
   } catch (err: any) {
@@ -382,7 +382,7 @@ publicRouter.get('/navigation', async (_req: Request, res: Response) => {
 // ==========================================
 publicRouter.get('/seo', async (_req: Request, res: Response) => {
   try {
-    const data = await JsonDatabase.readData<SeoSettingsData>('seo');
+    const data = await Database.readData<SeoSettingsData>('seo');
     res.json({ success: true, data });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -394,7 +394,7 @@ publicRouter.get('/seo', async (_req: Request, res: Response) => {
 // ==========================================
 publicRouter.get('/ads', async (req: Request, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<AdvertisementRecord>('advertisements');
+    const list = await Database.findAll<AdvertisementRecord>('advertisements');
     const placement = req.query.placement as string;
     const page = req.query.page as string;
 
@@ -417,7 +417,7 @@ publicRouter.get('/ads', async (req: Request, res: Response) => {
 publicRouter.get('/pages/:slug', async (req: Request, res: Response) => {
   try {
     const { slug } = req.params;
-    const list = await JsonDatabase.findAll<PageRecord>('pages');
+    const list = await Database.findAll<PageRecord>('pages');
     const page = list.find((p) => p.slug === slug && p.status === 'published');
 
     if (!page) {
@@ -453,11 +453,11 @@ publicRouter.get('/search', async (req: Request, res: Response) => {
     }
 
     const [scholarships, posts, universities, countries, categories] = await Promise.all([
-      JsonDatabase.findAll<ScholarshipRecord>('scholarships'),
-      JsonDatabase.findAll<PostRecord>('posts'),
-      JsonDatabase.findAll<UniversityRecord>('universities'),
-      JsonDatabase.findAll<CountryRecord>('countries'),
-      JsonDatabase.findAll<CategoryRecord>('categories')
+      Database.findAll<ScholarshipRecord>('scholarships'),
+      Database.findAll<PostRecord>('posts'),
+      Database.findAll<UniversityRecord>('universities'),
+      Database.findAll<CountryRecord>('countries'),
+      Database.findAll<CategoryRecord>('categories')
     ]);
 
     const matchingScholarships = scholarships
@@ -507,7 +507,7 @@ publicRouter.post('/newsletter/subscribe', async (req: Request, res: Response) =
     }
 
     const cleanEmail = email.toLowerCase().trim();
-    const list = await JsonDatabase.findAll<SubscriberRecord>('subscribers');
+    const list = await Database.findAll<SubscriberRecord>('subscribers');
     const existing = list.find((s) => s.email.toLowerCase() === cleanEmail);
 
     if (existing) {
@@ -527,7 +527,7 @@ publicRouter.post('/newsletter/subscribe', async (req: Request, res: Response) =
       active: true
     };
 
-    await JsonDatabase.create('subscribers', newSub);
+    await Database.create('subscribers', newSub);
 
     res.status(201).json({
       success: true,
@@ -546,7 +546,7 @@ publicRouter.post('/newsletter/subscribe', async (req: Request, res: Response) =
 publicRouter.get('/media/:id', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const media = await JsonDatabase.findById<MediaRecord>('media', id);
+    const media = await Database.findById<MediaRecord>('media', id);
 
     if (!media) {
       res.status(404).json({ success: false, message: 'Media item not found' });
@@ -560,4 +560,4 @@ publicRouter.get('/media/:id', async (req: Request, res: Response) => {
 });
 
 // Unique generated poster/banner per scholarship (stored imageUrl points here unless admin uploads).
-publicRouter.get('/banners/:file', async (req: Request, res: Response) => { try { const id = decodeURIComponent(String(req.params.file || '')).replace(/\.svg$/i, ''); const list:any[] = await JsonDatabase.findAll<ScholarshipRecord>('scholarships'); const record = list.find((s:any)=>String(s.id)===id || String(s.slug||'')===id) || { id, title:'Scholarship Opportunity', country:'International' }; res.setHeader('Content-Type','image/svg+xml; charset=utf-8'); res.setHeader('Cache-Control','public, max-age=86400'); res.send(scholarshipBannerSvg(record)); } catch { res.status(500).send('banner error'); } });
+publicRouter.get('/banners/:file', async (req: Request, res: Response) => { try { const id = decodeURIComponent(String(req.params.file || '')).replace(/\.svg$/i, ''); const list:any[] = await Database.findAll<ScholarshipRecord>('scholarships'); const record = list.find((s:any)=>String(s.id)===id || String(s.slug||'')===id) || { id, title:'Scholarship Opportunity', country:'International' }; res.setHeader('Content-Type','image/svg+xml; charset=utf-8'); res.setHeader('Cache-Control','public, max-age=86400'); res.send(scholarshipBannerSvg(record)); } catch { res.status(500).send('banner error'); } });

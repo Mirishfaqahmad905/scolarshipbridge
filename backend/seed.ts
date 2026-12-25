@@ -1,9 +1,9 @@
-import { initializeJsonDatabase } from './services/initData.js';
+import { initializeDatabase } from './services/initData.js';
 
 async function runSeed() {
-  console.log('🌱 [Seed] Starting ScholarBridge JSON database seed...');
+  console.log('🌱 [Seed] Starting ScholarBridge MongoDB seed...');
   try {
-    await initializeJsonDatabase(true);
+    await initializeDatabase(true);
     console.log('✅ [Seed] Database seeded successfully into backend/data/');
     process.exit(0);
   } catch (err) {

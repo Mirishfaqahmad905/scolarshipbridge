@@ -361,7 +361,7 @@ export const AdminDashboardPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2 text-xs font-bold text-amber-300 mb-1">
             <ShieldCheck className="w-4 h-4" />
-            <span>ScholarBridge JSON File-Based CMS Engine</span>
+            <span>ScholarBridge MongoDB CMS Engine</span>
           </div>
           <h1 className="text-2xl font-black text-white">Administrator Control Portal</h1>
           <p className="text-xs text-slate-300 mt-1">Direct CRUD operations stored safely in <code className="bg-black/40 px-1.5 py-0.5 rounded text-amber-300 font-mono">backend/data/*.json</code></p>
@@ -739,7 +739,7 @@ export const AdminDashboardPage: React.FC = () => {
               <div>
                 <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                   <Database className="w-4 h-4 text-indigo-600" />
-                  <span>JSON File Storage Snapshots</span>
+                  <span>MongoDB Snapshots</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
                   Create point-in-time full backups of all JSON files in <code className="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-600 font-mono">backend/backups/</code>.

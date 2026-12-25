@@ -1,5 +1,5 @@
 import { Request } from 'express';
-import { JsonDatabase } from '../services/jsonDatabase.js';
+import { Database } from '../services/database.js';
 import { AuditLogRecord } from '../types.js';
 
 export async function logAdminAction(params: {
@@ -32,7 +32,7 @@ export async function logAdminAction(params: {
       userAgent
     };
 
-    await JsonDatabase.create('auditLogs', logEntry);
+    await Database.create('auditLogs', logEntry);
   } catch (err) {
     console.error('[AuditLog] Failed to record log entry:', err);
   }

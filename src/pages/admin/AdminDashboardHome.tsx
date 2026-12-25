@@ -81,7 +81,7 @@ export const AdminDashboardHome: React.FC = () => {
         addToast({
           type: 'success',
           title: 'Backup Created',
-          message: 'JSON database snapshot saved successfully.'
+          message: 'MongoDB snapshot saved successfully.'
         });
         const updatedBackups = await scholarshipApi.admin.listBackups();
         setBackups(updatedBackups.slice(0, 3));
@@ -183,7 +183,7 @@ export const AdminDashboardHome: React.FC = () => {
   return (
     <AdminLayout
       title="Admin Dashboard"
-      subtitle="Complete website management & JSON database operations"
+      subtitle="Complete website management & MongoDB operations"
     >
       <div className="space-y-8">
         {/* Quick Action Ribbon */}
@@ -359,7 +359,7 @@ export const AdminDashboardHome: React.FC = () => {
               <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center gap-3">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
                 <div className="text-xs">
-                  <p className="font-bold text-emerald-900">JSON File Integrity Healthy</p>
+                  <p className="font-bold text-emerald-900">MongoDB Integrity Healthy</p>
                   <p className="text-emerald-700">18 data collections loaded seamlessly</p>
                 </div>
               </div>

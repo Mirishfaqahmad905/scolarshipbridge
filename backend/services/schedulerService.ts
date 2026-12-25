@@ -1,4 +1,4 @@
-import { JsonDatabase } from './jsonDatabase.js';
+import { Database } from './database.js';
 import { ScholarshipRecord, PostRecord } from '../types.js';
 import { logAdminAction } from '../middleware/auditLog.js';
 
@@ -31,7 +31,7 @@ export class SchedulerService {
     const todayStr = now.toISOString().split('T')[0];
 
     // 1. Check Scholarship Expiration & Publishing
-    const scholarships = await JsonDatabase.findAll<ScholarshipRecord>('scholarships');
+    const scholarships = await Database.findAll<ScholarshipRecord>('scholarships');
     let scholarshipsChanged = false;
 
     for (let i = 0; i < scholarships.length; i++) {
@@ -70,11 +70,11 @@ export class SchedulerService {
     }
 
     if (scholarshipsChanged) {
-      await JsonDatabase.writeData('scholarships', scholarships);
+      await Database.writeData('scholarships', scholarships);
     }
 
     // 2. Check Scheduled Posts Publishing
-    const posts = await JsonDatabase.findAll<PostRecord>('posts');
+    const posts = await Database.findAll<PostRecord>('posts');
     let postsChanged = false;
 
     for (let i = 0; i < posts.length; i++) {
@@ -96,7 +96,7 @@ export class SchedulerService {
     }
 
     if (postsChanged) {
-      await JsonDatabase.writeData('posts', posts);
+      await Database.writeData('posts', posts);
     }
   }
 }

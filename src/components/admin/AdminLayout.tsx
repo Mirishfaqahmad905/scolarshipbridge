@@ -533,7 +533,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               {isSearching ? (
                 <div className="py-8 text-center text-sm text-slate-500">
                   <div className="inline-block w-6 h-6 border-2 border-indigo-600/30 border-t-indigo-600 rounded-full animate-spin mb-2" />
-                  <p>Searching JSON databases...</p>
+                  <p>Searching MongoDBs...</p>
                 </div>
               ) : searchResults ? (
                 <div className="space-y-4">

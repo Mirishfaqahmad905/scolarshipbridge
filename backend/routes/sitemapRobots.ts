@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { JsonDatabase } from '../services/jsonDatabase.js';
+import { Database } from '../services/database.js';
 import { ScholarshipRecord, PostRecord, UniversityRecord, CountryRecord, CategoryRecord, SettingsData } from '../types.js';
 
 export const sitemapRobotsRouter = Router();
@@ -9,15 +9,15 @@ export const sitemapRobotsRouter = Router();
 // ==========================================
 sitemapRobotsRouter.get('/sitemap.xml', async (req: Request, res: Response) => {
   try {
-    const settings = await JsonDatabase.readData<SettingsData>('settings', { siteUrl: 'https://scholarbridge.org' } as any);
+    const settings = await Database.readData<SettingsData>('settings', { siteUrl: 'https://scholarbridge.org' } as any);
     const baseUrl = settings.siteUrl?.replace(/\/$/, '') || `${req.protocol}://${req.get('host')}`;
 
     const [scholarships, posts, universities, countries, categories] = await Promise.all([
-      JsonDatabase.findAll<ScholarshipRecord>('scholarships'),
-      JsonDatabase.findAll<PostRecord>('posts'),
-      JsonDatabase.findAll<UniversityRecord>('universities'),
-      JsonDatabase.findAll<CountryRecord>('countries'),
-      JsonDatabase.findAll<CategoryRecord>('categories')
+      Database.findAll<ScholarshipRecord>('scholarships'),
+      Database.findAll<PostRecord>('posts'),
+      Database.findAll<UniversityRecord>('universities'),
+      Database.findAll<CountryRecord>('countries'),
+      Database.findAll<CategoryRecord>('categories')
     ]);
 
     const staticUrls = [
@@ -95,7 +95,7 @@ sitemapRobotsRouter.get('/sitemap.xml', async (req: Request, res: Response) => {
 // ==========================================
 sitemapRobotsRouter.get('/robots.txt', async (req: Request, res: Response) => {
   try {
-    const settings = await JsonDatabase.readData<SettingsData>('settings', { siteUrl: 'https://scholarbridge.org' } as any);
+    const settings = await Database.readData<SettingsData>('settings', { siteUrl: 'https://scholarbridge.org' } as any);
     const baseUrl = settings.siteUrl?.replace(/\/$/, '') || `${req.protocol}://${req.get('host')}`;
 
     const txt = [

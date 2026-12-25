@@ -1,6 +1,6 @@
 import { Router, Response } from 'express';
 import bcrypt from 'bcryptjs';
-import { JsonDatabase } from '../services/jsonDatabase.js';
+import { Database } from '../services/database.js';
 import { BackupService } from '../services/backupService.js';
 import { authenticateAdmin, AuthRequest, requireRole, requirePermission } from '../middleware/auth.js';
 import { logAdminAction } from '../middleware/auditLog.js';
@@ -47,16 +47,16 @@ adminCrudRouter.get('/dashboard', async (req: AuthRequest, res: Response) => {
       rawAds,
       rawAuditLogs
     ] = await Promise.all([
-      JsonDatabase.findAll<ScholarshipRecord>('scholarships'),
-      JsonDatabase.findAll<PostRecord>('posts'),
-      JsonDatabase.findAll<UniversityRecord>('universities'),
-      JsonDatabase.findAll<CountryRecord>('countries'),
-      JsonDatabase.findAll<CategoryRecord>('categories'),
-      JsonDatabase.findAll<MediaRecord>('media'),
-      JsonDatabase.findAll<ContactMessageRecord>('contactMessages'),
-      JsonDatabase.findAll<SubscriberRecord>('subscribers'),
-      JsonDatabase.findAll<AdvertisementRecord>('advertisements'),
-      JsonDatabase.findAll<AuditLogRecord>('auditLogs')
+      Database.findAll<ScholarshipRecord>('scholarships'),
+      Database.findAll<PostRecord>('posts'),
+      Database.findAll<UniversityRecord>('universities'),
+      Database.findAll<CountryRecord>('countries'),
+      Database.findAll<CategoryRecord>('categories'),
+      Database.findAll<MediaRecord>('media'),
+      Database.findAll<ContactMessageRecord>('contactMessages'),
+      Database.findAll<SubscriberRecord>('subscribers'),
+      Database.findAll<AdvertisementRecord>('advertisements'),
+      Database.findAll<AuditLogRecord>('auditLogs')
     ]);
 
     const scholarships = Array.isArray(rawScholarships) ? rawScholarships.filter(Boolean) : [];
@@ -123,7 +123,7 @@ adminCrudRouter.get('/dashboard', async (req: AuthRequest, res: Response) => {
 // ==========================================
 adminCrudRouter.get('/scholarships', async (req: AuthRequest, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<ScholarshipRecord>('scholarships');
+    const list = await Database.findAll<ScholarshipRecord>('scholarships');
     const search = ((req.query.search || req.query.q || '') as string).toLowerCase().trim();
     const status = (req.query.status || 'all') as string;
     const country = (req.query.country || 'all') as string;
@@ -184,7 +184,7 @@ adminCrudRouter.get('/scholarships', async (req: AuthRequest, res: Response) => 
 adminCrudRouter.get('/scholarships/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const item = await JsonDatabase.findById<ScholarshipRecord>('scholarships', id);
+    const item = await Database.findById<ScholarshipRecord>('scholarships', id);
     if (!item) {
       res.status(404).json({ success: false, message: 'Scholarship not found' });
       return;
@@ -218,7 +218,7 @@ adminCrudRouter.post('/scholarships', async (req: AuthRequest, res: Response) =>
       bookmarksCount: 0
     };
 
-    const created = await JsonDatabase.create('scholarships', record);
+    const created = await Database.create('scholarships', record);
 
     await logAdminAction({
       adminId: req.user!.id,
@@ -239,13 +239,13 @@ adminCrudRouter.post('/scholarships', async (req: AuthRequest, res: Response) =>
 adminCrudRouter.put('/scholarships/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const existing = await JsonDatabase.findById<ScholarshipRecord>('scholarships', id);
+    const existing = await Database.findById<ScholarshipRecord>('scholarships', id);
     if (!existing) {
       res.status(404).json({ success: false, message: 'Scholarship not found' });
       return;
     }
 
-    const updated = await JsonDatabase.update<ScholarshipRecord>('scholarships', id, req.body);
+    const updated = await Database.update<ScholarshipRecord>('scholarships', id, req.body);
 
     await logAdminAction({
       adminId: req.user!.id,
@@ -266,13 +266,13 @@ adminCrudRouter.put('/scholarships/:id', async (req: AuthRequest, res: Response)
 adminCrudRouter.delete('/scholarships/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const existing = await JsonDatabase.findById<ScholarshipRecord>('scholarships', id);
+    const existing = await Database.findById<ScholarshipRecord>('scholarships', id);
     if (!existing) {
       res.status(404).json({ success: false, message: 'Scholarship not found' });
       return;
     }
 
-    const removed = await JsonDatabase.remove('scholarships', id);
+    const removed = await Database.remove('scholarships', id);
     if (!removed) {
       res.status(500).json({ success: false, message: 'Failed to remove scholarship record' });
       return;
@@ -297,7 +297,7 @@ adminCrudRouter.delete('/scholarships/:id', async (req: AuthRequest, res: Respon
 adminCrudRouter.post('/scholarships/:id/publish', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const updated = await JsonDatabase.update<ScholarshipRecord>('scholarships', id, {
+    const updated = await Database.update<ScholarshipRecord>('scholarships', id, {
       status: 'published',
       publishedAt: new Date().toISOString()
     });
@@ -310,7 +310,7 @@ adminCrudRouter.post('/scholarships/:id/publish', async (req: AuthRequest, res: 
 adminCrudRouter.post('/scholarships/:id/unpublish', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const updated = await JsonDatabase.update<ScholarshipRecord>('scholarships', id, {
+    const updated = await Database.update<ScholarshipRecord>('scholarships', id, {
       status: 'draft'
     });
     res.json({ success: true, message: 'Scholarship moved to draft', data: updated });
@@ -322,7 +322,7 @@ adminCrudRouter.post('/scholarships/:id/unpublish', async (req: AuthRequest, res
 adminCrudRouter.post('/scholarships/:id/archive', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const updated = await JsonDatabase.update<ScholarshipRecord>('scholarships', id, {
+    const updated = await Database.update<ScholarshipRecord>('scholarships', id, {
       status: 'archived'
     });
     res.json({ success: true, message: 'Scholarship archived', data: updated });
@@ -334,7 +334,7 @@ adminCrudRouter.post('/scholarships/:id/archive', async (req: AuthRequest, res: 
 adminCrudRouter.post('/scholarships/:id/duplicate', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const existing = await JsonDatabase.findById<ScholarshipRecord>('scholarships', id);
+    const existing = await Database.findById<ScholarshipRecord>('scholarships', id);
     if (!existing) {
       res.status(404).json({ success: false, message: 'Scholarship not found' });
       return;
@@ -352,7 +352,7 @@ adminCrudRouter.post('/scholarships/:id/duplicate', async (req: AuthRequest, res
       bookmarksCount: 0
     };
 
-    const created = await JsonDatabase.create('scholarships', duplicateRecord);
+    const created = await Database.create('scholarships', duplicateRecord);
     res.status(201).json({ success: true, message: 'Scholarship duplicated as draft', data: created });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -364,7 +364,7 @@ adminCrudRouter.post('/scholarships/:id/duplicate', async (req: AuthRequest, res
 // ==========================================
 adminCrudRouter.get('/universities', async (_req: AuthRequest, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<UniversityRecord>('universities');
+    const list = await Database.findAll<UniversityRecord>('universities');
     res.json({ success: true, data: list });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -383,7 +383,7 @@ adminCrudRouter.post('/universities', async (req: AuthRequest, res: Response) =>
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    const created = await JsonDatabase.create('universities', record);
+    const created = await Database.create('universities', record);
     await logAdminAction({
       adminId: req.user!.id,
       username: req.user!.username,
@@ -401,7 +401,7 @@ adminCrudRouter.post('/universities', async (req: AuthRequest, res: Response) =>
 adminCrudRouter.put('/universities/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const updated = await JsonDatabase.update<UniversityRecord>('universities', id, req.body);
+    const updated = await Database.update<UniversityRecord>('universities', id, req.body);
     await logAdminAction({
       adminId: req.user!.id,
       username: req.user!.username,
@@ -419,7 +419,7 @@ adminCrudRouter.put('/universities/:id', async (req: AuthRequest, res: Response)
 adminCrudRouter.delete('/universities/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    await JsonDatabase.remove('universities', id);
+    await Database.remove('universities', id);
     await logAdminAction({
       adminId: req.user!.id,
       username: req.user!.username,
@@ -439,7 +439,7 @@ adminCrudRouter.delete('/universities/:id', async (req: AuthRequest, res: Respon
 // ==========================================
 adminCrudRouter.get('/countries', async (_req: AuthRequest, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<CountryRecord>('countries');
+    const list = await Database.findAll<CountryRecord>('countries');
     res.json({ success: true, data: list });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -458,7 +458,7 @@ adminCrudRouter.post('/countries', async (req: AuthRequest, res: Response) => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    const created = await JsonDatabase.create('countries', record);
+    const created = await Database.create('countries', record);
     await logAdminAction({
       adminId: req.user!.id,
       username: req.user!.username,
@@ -476,7 +476,7 @@ adminCrudRouter.post('/countries', async (req: AuthRequest, res: Response) => {
 adminCrudRouter.put('/countries/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const updated = await JsonDatabase.update<CountryRecord>('countries', id, req.body);
+    const updated = await Database.update<CountryRecord>('countries', id, req.body);
     res.json({ success: true, data: updated });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -486,7 +486,7 @@ adminCrudRouter.put('/countries/:id', async (req: AuthRequest, res: Response) =>
 adminCrudRouter.delete('/countries/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    await JsonDatabase.remove('countries', id);
+    await Database.remove('countries', id);
     res.json({ success: true, message: 'Country removed successfully' });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -498,7 +498,7 @@ adminCrudRouter.delete('/countries/:id', async (req: AuthRequest, res: Response)
 // ==========================================
 adminCrudRouter.get('/categories', async (_req: AuthRequest, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<CategoryRecord>('categories');
+    const list = await Database.findAll<CategoryRecord>('categories');
     res.json({ success: true, data: list });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -517,7 +517,7 @@ adminCrudRouter.post('/categories', async (req: AuthRequest, res: Response) => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    const created = await JsonDatabase.create('categories', record);
+    const created = await Database.create('categories', record);
     res.status(201).json({ success: true, data: created });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -527,7 +527,7 @@ adminCrudRouter.post('/categories', async (req: AuthRequest, res: Response) => {
 adminCrudRouter.put('/categories/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const updated = await JsonDatabase.update<CategoryRecord>('categories', id, req.body);
+    const updated = await Database.update<CategoryRecord>('categories', id, req.body);
     res.json({ success: true, data: updated });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -537,7 +537,7 @@ adminCrudRouter.put('/categories/:id', async (req: AuthRequest, res: Response) =
 adminCrudRouter.delete('/categories/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    await JsonDatabase.remove('categories', id);
+    await Database.remove('categories', id);
     res.json({ success: true, message: 'Category removed successfully' });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -549,7 +549,7 @@ adminCrudRouter.delete('/categories/:id', async (req: AuthRequest, res: Response
 // ==========================================
 adminCrudRouter.get('/posts', async (_req: AuthRequest, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<PostRecord>('posts');
+    const list = await Database.findAll<PostRecord>('posts');
     res.json({ success: true, data: list });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -570,7 +570,7 @@ adminCrudRouter.post('/posts', async (req: AuthRequest, res: Response) => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    const created = await JsonDatabase.create('posts', record);
+    const created = await Database.create('posts', record);
     await logAdminAction({
       adminId: req.user!.id,
       username: req.user!.username,
@@ -588,7 +588,7 @@ adminCrudRouter.post('/posts', async (req: AuthRequest, res: Response) => {
 adminCrudRouter.put('/posts/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const updated = await JsonDatabase.update<PostRecord>('posts', id, req.body);
+    const updated = await Database.update<PostRecord>('posts', id, req.body);
     res.json({ success: true, data: updated });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -598,7 +598,7 @@ adminCrudRouter.put('/posts/:id', async (req: AuthRequest, res: Response) => {
 adminCrudRouter.delete('/posts/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    await JsonDatabase.remove('posts', id);
+    await Database.remove('posts', id);
     await logAdminAction({
       adminId: req.user!.id,
       username: req.user!.username,
@@ -618,7 +618,7 @@ adminCrudRouter.delete('/posts/:id', async (req: AuthRequest, res: Response) => 
 // ==========================================
 adminCrudRouter.get('/about', async (_req: AuthRequest, res: Response) => {
   try {
-    const data = await JsonDatabase.readData<AboutPageData>('about');
+    const data = await Database.readData<AboutPageData>('about');
     res.json({ success: true, data });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -628,7 +628,7 @@ adminCrudRouter.get('/about', async (_req: AuthRequest, res: Response) => {
 adminCrudRouter.put('/about', async (req: AuthRequest, res: Response) => {
   try {
     const body = { ...req.body, updatedAt: new Date().toISOString() };
-    await JsonDatabase.writeData('about', body);
+    await Database.writeData('about', body);
     await logAdminAction({
       adminId: req.user!.id,
       username: req.user!.username,
@@ -647,7 +647,7 @@ adminCrudRouter.put('/about', async (req: AuthRequest, res: Response) => {
 // ==========================================
 adminCrudRouter.get('/contact/settings', async (_req: AuthRequest, res: Response) => {
   try {
-    const data = await JsonDatabase.readData<ContactSettingsData>('contact');
+    const data = await Database.readData<ContactSettingsData>('contact');
     res.json({ success: true, data });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -657,7 +657,7 @@ adminCrudRouter.get('/contact/settings', async (_req: AuthRequest, res: Response
 adminCrudRouter.put('/contact/settings', async (req: AuthRequest, res: Response) => {
   try {
     const body = { ...req.body, updatedAt: new Date().toISOString() };
-    await JsonDatabase.writeData('contact', body);
+    await Database.writeData('contact', body);
     res.json({ success: true, message: 'Contact settings updated', data: body });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -666,7 +666,7 @@ adminCrudRouter.put('/contact/settings', async (req: AuthRequest, res: Response)
 
 adminCrudRouter.get('/contact/messages', async (_req: AuthRequest, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<ContactMessageRecord>('contactMessages');
+    const list = await Database.findAll<ContactMessageRecord>('contactMessages');
     res.json({ success: true, data: list });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -676,7 +676,7 @@ adminCrudRouter.get('/contact/messages', async (_req: AuthRequest, res: Response
 adminCrudRouter.put('/contact/messages/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const updated = await JsonDatabase.update<ContactMessageRecord>('contactMessages', id, req.body);
+    const updated = await Database.update<ContactMessageRecord>('contactMessages', id, req.body);
     res.json({ success: true, data: updated });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -686,7 +686,7 @@ adminCrudRouter.put('/contact/messages/:id', async (req: AuthRequest, res: Respo
 adminCrudRouter.delete('/contact/messages/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    await JsonDatabase.remove('contactMessages', id);
+    await Database.remove('contactMessages', id);
     res.json({ success: true, message: 'Message permanently removed from database' });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -698,7 +698,7 @@ adminCrudRouter.delete('/contact/messages/:id', async (req: AuthRequest, res: Re
 // ==========================================
 adminCrudRouter.get('/social', async (_req: AuthRequest, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<SocialMediaRecord>('socialMedia');
+    const list = await Database.findAll<SocialMediaRecord>('socialMedia');
     res.json({ success: true, data: list });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -716,7 +716,7 @@ adminCrudRouter.post('/social', async (req: AuthRequest, res: Response) => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    const created = await JsonDatabase.create('socialMedia', record);
+    const created = await Database.create('socialMedia', record);
     res.status(201).json({ success: true, data: created });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -726,7 +726,7 @@ adminCrudRouter.post('/social', async (req: AuthRequest, res: Response) => {
 adminCrudRouter.put('/social/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const updated = await JsonDatabase.update<SocialMediaRecord>('socialMedia', id, req.body);
+    const updated = await Database.update<SocialMediaRecord>('socialMedia', id, req.body);
     res.json({ success: true, data: updated });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -736,7 +736,7 @@ adminCrudRouter.put('/social/:id', async (req: AuthRequest, res: Response) => {
 adminCrudRouter.delete('/social/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    await JsonDatabase.remove('socialMedia', id);
+    await Database.remove('socialMedia', id);
     res.json({ success: true, message: 'Social media link removed' });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -748,7 +748,7 @@ adminCrudRouter.delete('/social/:id', async (req: AuthRequest, res: Response) =>
 // ==========================================
 adminCrudRouter.get('/media', async (_req: AuthRequest, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<MediaRecord>('media');
+    const list = await Database.findAll<MediaRecord>('media');
     res.json({ success: true, data: list });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -798,7 +798,7 @@ adminCrudRouter.post('/media', async (req: AuthRequest, res: Response) => {
       createdAt: new Date().toISOString()
     };
 
-    const created = await JsonDatabase.create('media', mediaRecord);
+    const created = await Database.create('media', mediaRecord);
 
     await logAdminAction({
       adminId: req.user!.id,
@@ -824,7 +824,7 @@ adminCrudRouter.put('/media/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
     const { altText, caption, fileName } = req.body;
-    const updated = await JsonDatabase.update<MediaRecord>('media', id, { altText, caption, fileName });
+    const updated = await Database.update<MediaRecord>('media', id, { altText, caption, fileName });
     res.json({ success: true, data: updated });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -834,7 +834,7 @@ adminCrudRouter.put('/media/:id', async (req: AuthRequest, res: Response) => {
 adminCrudRouter.delete('/media/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const existing = await JsonDatabase.findById<MediaRecord>('media', id);
+    const existing = await Database.findById<MediaRecord>('media', id);
     if (!existing) {
       res.status(404).json({ success: false, message: 'Media item not found' });
       return;
@@ -842,10 +842,10 @@ adminCrudRouter.delete('/media/:id', async (req: AuthRequest, res: Response) => 
 
     // Check if referenced across scholarships, posts, about, universities, countries, settings
     const [scholarships, posts, unis, countries] = await Promise.all([
-      JsonDatabase.findAll<ScholarshipRecord>('scholarships'),
-      JsonDatabase.findAll<PostRecord>('posts'),
-      JsonDatabase.findAll<UniversityRecord>('universities'),
-      JsonDatabase.findAll<CountryRecord>('countries')
+      Database.findAll<ScholarshipRecord>('scholarships'),
+      Database.findAll<PostRecord>('posts'),
+      Database.findAll<UniversityRecord>('universities'),
+      Database.findAll<CountryRecord>('countries')
     ]);
 
     const isReferencedInScholarship = scholarships.some((s) => s.image?.includes(id) || s.gallery?.some((g) => g.includes(id)));
@@ -855,7 +855,7 @@ adminCrudRouter.delete('/media/:id', async (req: AuthRequest, res: Response) => 
 
     const isReferenced = isReferencedInScholarship || isReferencedInPost || isReferencedInUni || isReferencedInCountry;
 
-    const removed = await JsonDatabase.remove('media', id);
+    const removed = await Database.remove('media', id);
 
     await logAdminAction({
       adminId: req.user!.id,
@@ -882,7 +882,7 @@ adminCrudRouter.delete('/media/:id', async (req: AuthRequest, res: Response) => 
 // ==========================================
 adminCrudRouter.get('/settings', async (_req: AuthRequest, res: Response) => {
   try {
-    const data = await JsonDatabase.readData<SettingsData>('settings');
+    const data = await Database.readData<SettingsData>('settings');
     res.json({ success: true, data });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -892,7 +892,7 @@ adminCrudRouter.get('/settings', async (_req: AuthRequest, res: Response) => {
 adminCrudRouter.put('/settings', async (req: AuthRequest, res: Response) => {
   try {
     const body = { ...req.body, updatedAt: new Date().toISOString() };
-    await JsonDatabase.writeData('settings', body);
+    await Database.writeData('settings', body);
     await logAdminAction({
       adminId: req.user!.id,
       username: req.user!.username,
@@ -911,7 +911,7 @@ adminCrudRouter.put('/settings', async (req: AuthRequest, res: Response) => {
 // ==========================================
 adminCrudRouter.get('/navigation', async (_req: AuthRequest, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<NavigationRecord>('navigation');
+    const list = await Database.findAll<NavigationRecord>('navigation');
     res.json({ success: true, data: list });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -929,7 +929,7 @@ adminCrudRouter.post('/navigation', async (req: AuthRequest, res: Response) => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    const created = await JsonDatabase.create('navigation', record);
+    const created = await Database.create('navigation', record);
     res.status(201).json({ success: true, data: created });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -939,7 +939,7 @@ adminCrudRouter.post('/navigation', async (req: AuthRequest, res: Response) => {
 adminCrudRouter.put('/navigation/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const updated = await JsonDatabase.update<NavigationRecord>('navigation', id, req.body);
+    const updated = await Database.update<NavigationRecord>('navigation', id, req.body);
     res.json({ success: true, data: updated });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -949,7 +949,7 @@ adminCrudRouter.put('/navigation/:id', async (req: AuthRequest, res: Response) =
 adminCrudRouter.delete('/navigation/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    await JsonDatabase.remove('navigation', id);
+    await Database.remove('navigation', id);
     res.json({ success: true, message: 'Navigation link removed' });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -961,7 +961,7 @@ adminCrudRouter.delete('/navigation/:id', async (req: AuthRequest, res: Response
 // ==========================================
 adminCrudRouter.get('/seo', async (_req: AuthRequest, res: Response) => {
   try {
-    const data = await JsonDatabase.readData<SeoSettingsData>('seo');
+    const data = await Database.readData<SeoSettingsData>('seo');
     res.json({ success: true, data });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -971,7 +971,7 @@ adminCrudRouter.get('/seo', async (_req: AuthRequest, res: Response) => {
 adminCrudRouter.put('/seo', async (req: AuthRequest, res: Response) => {
   try {
     const body = { ...req.body, updatedAt: new Date().toISOString() };
-    await JsonDatabase.writeData('seo', body);
+    await Database.writeData('seo', body);
     await logAdminAction({
       adminId: req.user!.id,
       username: req.user!.username,
@@ -990,7 +990,7 @@ adminCrudRouter.put('/seo', async (req: AuthRequest, res: Response) => {
 // ==========================================
 adminCrudRouter.get('/ads', async (_req: AuthRequest, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<AdvertisementRecord>('advertisements');
+    const list = await Database.findAll<AdvertisementRecord>('advertisements');
     res.json({ success: true, data: list });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -1009,7 +1009,7 @@ adminCrudRouter.post('/ads', async (req: AuthRequest, res: Response) => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    const created = await JsonDatabase.create('advertisements', record);
+    const created = await Database.create('advertisements', record);
     await logAdminAction({
       adminId: req.user!.id,
       username: req.user!.username,
@@ -1027,7 +1027,7 @@ adminCrudRouter.post('/ads', async (req: AuthRequest, res: Response) => {
 adminCrudRouter.put('/ads/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const updated = await JsonDatabase.update<AdvertisementRecord>('advertisements', id, req.body);
+    const updated = await Database.update<AdvertisementRecord>('advertisements', id, req.body);
     res.json({ success: true, data: updated });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -1037,7 +1037,7 @@ adminCrudRouter.put('/ads/:id', async (req: AuthRequest, res: Response) => {
 adminCrudRouter.delete('/ads/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    await JsonDatabase.remove('advertisements', id);
+    await Database.remove('advertisements', id);
     res.json({ success: true, message: 'Advertisement slot removed' });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -1049,7 +1049,7 @@ adminCrudRouter.delete('/ads/:id', async (req: AuthRequest, res: Response) => {
 // ==========================================
 adminCrudRouter.get('/pages', async (_req: AuthRequest, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<PageRecord>('pages');
+    const list = await Database.findAll<PageRecord>('pages');
     res.json({ success: true, data: list });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -1068,7 +1068,7 @@ adminCrudRouter.post('/pages', async (req: AuthRequest, res: Response) => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    const created = await JsonDatabase.create('pages', record);
+    const created = await Database.create('pages', record);
     res.status(201).json({ success: true, data: created });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -1078,7 +1078,7 @@ adminCrudRouter.post('/pages', async (req: AuthRequest, res: Response) => {
 adminCrudRouter.put('/pages/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const updated = await JsonDatabase.update<PageRecord>('pages', id, req.body);
+    const updated = await Database.update<PageRecord>('pages', id, req.body);
     res.json({ success: true, data: updated });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -1088,7 +1088,7 @@ adminCrudRouter.put('/pages/:id', async (req: AuthRequest, res: Response) => {
 adminCrudRouter.delete('/pages/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    await JsonDatabase.remove('pages', id);
+    await Database.remove('pages', id);
     res.json({ success: true, message: 'Page removed successfully' });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -1100,7 +1100,7 @@ adminCrudRouter.delete('/pages/:id', async (req: AuthRequest, res: Response) => 
 // ==========================================
 adminCrudRouter.get('/subscribers', async (_req: AuthRequest, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<SubscriberRecord>('subscribers');
+    const list = await Database.findAll<SubscriberRecord>('subscribers');
     res.json({ success: true, data: list });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -1110,7 +1110,7 @@ adminCrudRouter.get('/subscribers', async (_req: AuthRequest, res: Response) => 
 adminCrudRouter.delete('/subscribers/:id', async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    await JsonDatabase.remove('subscribers', id);
+    await Database.remove('subscribers', id);
     res.json({ success: true, message: 'Subscriber removed' });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -1122,7 +1122,7 @@ adminCrudRouter.delete('/subscribers/:id', async (req: AuthRequest, res: Respons
 // ==========================================
 adminCrudRouter.get('/audit-logs', async (_req: AuthRequest, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<AuditLogRecord>('auditLogs');
+    const list = await Database.findAll<AuditLogRecord>('auditLogs');
     res.json({ success: true, data: list });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -1157,7 +1157,7 @@ adminCrudRouter.post('/backup', requireRole('superadmin', 'admin'), async (req: 
 
     res.status(201).json({
       success: true,
-      message: 'JSON database snapshot backup created successfully.',
+      message: 'MongoDB snapshot backup created successfully.',
       data: result
     });
   } catch (err: any) {
@@ -1200,7 +1200,7 @@ adminCrudRouter.post('/restore', requireRole('superadmin'), async (req: AuthRequ
 // ==========================================
 adminCrudRouter.get('/users', requireRole('superadmin'), async (_req: AuthRequest, res: Response) => {
   try {
-    const admins = await JsonDatabase.findAll<AdminUser>('admins');
+    const admins = await Database.findAll<AdminUser>('admins');
     // Hide password hashes
     const sanitized = admins.map(({ passwordHash, ...rest }) => rest);
     res.json({ success: true, data: sanitized });
@@ -1217,7 +1217,7 @@ adminCrudRouter.post('/users', requireRole('superadmin'), async (req: AuthReques
       return;
     }
 
-    const admins = await JsonDatabase.findAll<AdminUser>('admins');
+    const admins = await Database.findAll<AdminUser>('admins');
     if (admins.some((a) => a.username.toLowerCase() === username.toLowerCase().trim())) {
       res.status(400).json({ success: false, message: 'Username already exists' });
       return;
@@ -1237,7 +1237,7 @@ adminCrudRouter.post('/users', requireRole('superadmin'), async (req: AuthReques
       lastLogin: null
     };
 
-    await JsonDatabase.create('admins', newAdmin);
+    await Database.create('admins', newAdmin);
     await logAdminAction({
       adminId: req.user!.id,
       username: req.user!.username,
@@ -1263,7 +1263,7 @@ adminCrudRouter.delete('/users/:id', requireRole('superadmin'), async (req: Auth
       return;
     }
 
-    await JsonDatabase.remove('admins', id);
+    await Database.remove('admins', id);
     await logAdminAction({
       adminId: req.user!.id,
       username: req.user!.username,
@@ -1284,7 +1284,7 @@ adminCrudRouter.put('/users/:id', requireRole('superadmin'), async (req: AuthReq
     const { id } = req.params;
     const { email, role, status, permissions, password } = req.body;
     
-    const existing = await JsonDatabase.findById<AdminUser>('admins', id);
+    const existing = await Database.findById<AdminUser>('admins', id);
     if (!existing) {
       res.status(404).json({ success: false, message: 'Admin user not found' });
       return;
@@ -1302,7 +1302,7 @@ adminCrudRouter.put('/users/:id', requireRole('superadmin'), async (req: AuthReq
       updates.passwordHash = await bcrypt.hash(password.trim(), 10);
     }
 
-    const updated = await JsonDatabase.update<AdminUser>('admins', id, updates);
+    const updated = await Database.update<AdminUser>('admins', id, updates);
 
     await logAdminAction({
       adminId: req.user!.id,
@@ -1330,7 +1330,7 @@ adminCrudRouter.put('/users/:id', requireRole('superadmin'), async (req: AuthReq
 // ==========================================
 adminCrudRouter.get('/homepage', async (_req: AuthRequest, res: Response) => {
   try {
-    const data = await JsonDatabase.readData<any>('homepage');
+    const data = await Database.readData<any>('homepage');
     res.json({ success: true, data: data || {} });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -1340,7 +1340,7 @@ adminCrudRouter.get('/homepage', async (_req: AuthRequest, res: Response) => {
 adminCrudRouter.put('/homepage', async (req: AuthRequest, res: Response) => {
   try {
     const body = { ...req.body, updatedAt: new Date().toISOString() };
-    await JsonDatabase.writeData('homepage', body);
+    await Database.writeData('homepage', body);
     await logAdminAction({
       adminId: req.user!.id,
       username: req.user!.username,
@@ -1386,13 +1386,13 @@ adminCrudRouter.get('/search', async (req: AuthRequest, res: Response) => {
       pages,
       messages
     ] = await Promise.all([
-      JsonDatabase.findAll<ScholarshipRecord>('scholarships'),
-      JsonDatabase.findAll<PostRecord>('posts'),
-      JsonDatabase.findAll<UniversityRecord>('universities'),
-      JsonDatabase.findAll<CountryRecord>('countries'),
-      JsonDatabase.findAll<CategoryRecord>('categories'),
-      JsonDatabase.findAll<PageRecord>('pages'),
-      JsonDatabase.findAll<ContactMessageRecord>('contactMessages')
+      Database.findAll<ScholarshipRecord>('scholarships'),
+      Database.findAll<PostRecord>('posts'),
+      Database.findAll<UniversityRecord>('universities'),
+      Database.findAll<CountryRecord>('countries'),
+      Database.findAll<CategoryRecord>('categories'),
+      Database.findAll<PageRecord>('pages'),
+      Database.findAll<ContactMessageRecord>('contactMessages')
     ]);
 
     const matchingScholarships = scholarships
@@ -1440,3 +1440,21 @@ adminCrudRouter.get('/search', async (req: AuthRequest, res: Response) => {
   }
 });
 
+
+// Banner uploads stored in MongoDB (bannerUploads collection), not on disk.
+adminCrudRouter.get('/banner-uploads', async (_req: AuthRequest, res: Response) => {
+  const uploads = await Database.findAll('bannerUploads');
+  res.json({ success: true, data: uploads });
+});
+adminCrudRouter.post('/banner-uploads', async (req: AuthRequest, res: Response) => {
+  const { filename, mimeType, dataUrl, url, alt } = req.body || {};
+  if (!dataUrl && !url) return res.status(400).json({ success: false, error: 'dataUrl or url is required' });
+  if (dataUrl && (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/') || dataUrl.length > 5_000_000))
+    return res.status(400).json({ success: false, error: 'dataUrl must be an image under ~3.7MB' });
+  const upload = await Database.create('bannerUploads', { filename: filename || 'banner', mimeType: mimeType || null, size: dataUrl ? Math.round(dataUrl.length * 0.75) : null, dataUrl: dataUrl || null, url: url || null, alt: alt || '', uploadedBy: (req as any).admin?.username || 'admin' });
+  res.status(201).json({ success: true, data: upload });
+});
+adminCrudRouter.delete('/banner-uploads/:id', async (req: AuthRequest, res: Response) => {
+  const removed = await Database.remove('bannerUploads', req.params.id);
+  res.status(removed ? 200 : 404).json({ success: removed });
+});

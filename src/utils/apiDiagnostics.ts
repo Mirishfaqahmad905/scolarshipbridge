@@ -138,7 +138,7 @@ export function diagnoseApiError(error: any, context?: string): ApiDiagnosticRep
     likelyCause = `Server Error (${status}): The backend failed while processing the ${method} ${endpoint} request. In serverless environments, this often stems from unhandled exceptions, missing environment variables, or read-only filesystem writes.`;
     recommendations.push('Check Vercel Deployment Logs under "Runtime Logs" or "Functions" tab for stack traces.');
     recommendations.push('Ensure disk operations use in-memory fallbacks or writable /tmp directories on serverless platforms.');
-    recommendations.push('Verify database connection strings or JSON database files in backend/data/ are packaged with the build.');
+    recommendations.push('Verify database connection strings or MongoDB files in backend/data/ are packaged with the build.');
   } else if (corsSuspected) {
     severity = 'high';
     likelyCause = `CORS or Network Failure: The browser was blocked from accessing cross-origin host "${fullResolvedUrl}".`;

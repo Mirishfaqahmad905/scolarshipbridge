@@ -39,7 +39,7 @@ export const AdminPostsPage: React.FC = () => {
       addToast({
         type: 'error',
         title: 'Error',
-        message: 'Could not load blog posts from JSON database.'
+        message: 'Could not load blog posts from MongoDB.'
       });
     } finally {
       setIsLoading(false);
@@ -80,7 +80,7 @@ export const AdminPostsPage: React.FC = () => {
       addToast({
         type: 'error',
         title: 'Delete Failed',
-        message: 'Could not delete post from JSON database.'
+        message: 'Could not delete post from MongoDB.'
       });
     }
   };

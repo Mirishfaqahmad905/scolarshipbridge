@@ -1,11 +1,12 @@
 import express from 'express';
+import { getDatabaseHealth } from './backend/services/database.js';
 import path from 'path';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import dotenv from 'dotenv';
 import { createServer as createViteServer } from 'vite';
 
-import { initializeJsonDatabase } from './backend/services/initData.js';
+import { initializeDatabase } from './backend/services/initData.js';
 import { SchedulerService } from './backend/services/schedulerService.js';
 import { publicRouter } from './backend/routes/publicRoutes.js';
 import { adminAuthRouter } from './backend/routes/adminAuthRoutes.js';
@@ -20,7 +21,7 @@ async function startServer() {
   const PORT = 3000;
 
   // Initialize JSON storage database files
-  await initializeJsonDatabase();
+  await initializeDatabase();
 
   // Start automation scheduler (scholarship expiration & publishing)
   SchedulerService.start(60 * 1000);
@@ -57,11 +58,9 @@ async function startServer() {
   // ==========================================
   // API ROUTES
   // ==========================================
-  app.get('/api/health', (_req, res) => {
+  app.get('/api/health', async (_req, res) => {
     res.json({
-      status: 'ok',
-      engine: 'JSON File Storage',
-      storageLocation: 'backend/data/*.json',
+      status: 'ok', database: await getDatabaseHealth(),
       timestamp: new Date().toISOString()
     });
   });
@@ -96,7 +95,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`🚀 [Server] ScholarBridge Node+Express JSON backend running on http://0.0.0.0:${PORT}`);
+    console.log(`🚀 [Server] ScholarBridge Node+Express MongoDB backend running on http://0.0.0.0:${PORT}`);
   });
 }
 

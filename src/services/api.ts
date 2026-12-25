@@ -142,7 +142,7 @@ export const scholarshipApi = {
   },
 
   /**
-   * Create or update scholarship in JSON database
+   * Create or update scholarship in MongoDB
    */
   saveScholarship: async (scholarship: Partial<Scholarship>): Promise<Scholarship> => {
     if (scholarship.id) {

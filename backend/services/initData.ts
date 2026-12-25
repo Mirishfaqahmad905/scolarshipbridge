@@ -1,5 +1,5 @@
 
-import { JsonDatabase } from './jsonDatabase.js'; import { withBanner } from './banner.js';
+import { Database } from './database.js'; import { withBanner } from './banner.js';
 import { 
    
   AboutPageData, 
@@ -16,32 +16,33 @@ import { mockCountries } from '../../src/data/mockCountries.js';
 import { mockUniversities } from '../../src/data/mockUniversities.js';
 import { mockNewsArticles } from '../../src/data/mockNews.js';
 
-export async function initializeJsonDatabase(forceDiskWrite: boolean = false): Promise<void> {
-  await JsonDatabase.ensureDirectories();
+let initialized=false;
+export async function initializeDatabase(forceSeed: boolean = false): Promise<void> {
+  await Database.ensureDirectories();
 
 
   // 2. Scholarships
-  { const existing:any[] = forceDiskWrite ? [] : await JsonDatabase.findAll('scholarships'); const seen = new Set(existing.flatMap((x:any)=>[x.id, String(x.title||'').toLowerCase()])); const merged = [...existing.map((x:any)=>withBanner(x)), ...[...mockScholarships, ...scholarships2027].map((x:any)=>withBanner(x)).filter((x:any)=>{const t=String(x.title).toLowerCase(); if(seen.has(x.id)||seen.has(t)) return false; seen.add(x.id); seen.add(t); return true;})]; if (forceDiskWrite || merged.length !== existing.length || JSON.stringify(merged) !== JSON.stringify(existing)) {
-    await JsonDatabase.writeData('scholarships', merged); }
+  { const existing:any[] = forceSeed ? [] : await Database.findAll('scholarships'); const seen = new Set(existing.flatMap((x:any)=>[x.id, String(x.title||'').toLowerCase()])); const merged = [...existing.map((x:any)=>withBanner(x)), ...[...mockScholarships, ...scholarships2027].map((x:any)=>withBanner(x)).filter((x:any)=>{const t=String(x.title).toLowerCase(); if(seen.has(x.id)||seen.has(t)) return false; seen.add(x.id); seen.add(t); return true;})]; if (forceSeed || merged.length !== existing.length || JSON.stringify(merged) !== JSON.stringify(existing)) {
+    await Database.writeData('scholarships', merged); }
   }
 
   // 3. Universities
-  if (forceDiskWrite || (await JsonDatabase.findAll('universities')).length === 0) {
-    await JsonDatabase.writeData('universities', mockUniversities);
+  if (forceSeed || (await Database.findAll('universities')).length === 0) {
+    await Database.writeData('universities', mockUniversities);
   }
 
   // 4. Countries
-  if (forceDiskWrite || (await JsonDatabase.findAll('countries')).length === 0) {
-    await JsonDatabase.writeData('countries', mockCountries);
+  if (forceSeed || (await Database.findAll('countries')).length === 0) {
+    await Database.writeData('countries', mockCountries);
   }
 
   // 5. Posts (News & Guides)
-  if (forceDiskWrite || (await JsonDatabase.findAll('posts')).length === 0) {
-    await JsonDatabase.writeData('posts', mockNewsArticles);
+  if (forceSeed || (await Database.findAll('posts')).length === 0) {
+    await Database.writeData('posts', mockNewsArticles);
   }
 
   // 6. Categories
-  if (forceDiskWrite || (await JsonDatabase.findAll<CategoryRecord>('categories')).length === 0) {
+  if (forceSeed || (await Database.findAll<CategoryRecord>('categories')).length === 0) {
     const defaultCategories: CategoryRecord[] = [
       {
         id: 'cat-1',
@@ -96,12 +97,12 @@ export async function initializeJsonDatabase(forceDiskWrite: boolean = false): P
         updatedAt: new Date().toISOString()
       }
     ];
-    await JsonDatabase.writeData('categories', defaultCategories);
+    await Database.writeData('categories', defaultCategories);
   }
 
   // 7. About Page Data
-  const existingAbout = await JsonDatabase.readData<AboutPageData | null>('about', null);
-  if (forceDiskWrite || !existingAbout || !existingAbout.title) {
+  const existingAbout = await Database.readData<AboutPageData | null>('about', null);
+  if (forceSeed || !existingAbout || !existingAbout.title) {
     const defaultAbout: AboutPageData = {
       title: 'About ScholarBridge',
       subtitle: 'Empowering Global Scholars with Verified, Direct-Access Educational Funding',
@@ -142,12 +143,12 @@ export async function initializeJsonDatabase(forceDiskWrite: boolean = false): P
       status: 'published',
       updatedAt: new Date().toISOString()
     };
-    await JsonDatabase.writeData('about', defaultAbout);
+    await Database.writeData('about', defaultAbout);
   }
 
   // 8. Contact Settings
-  const existingContact = await JsonDatabase.readData<ContactSettingsData | null>('contact', null);
-  if (forceDiskWrite || !existingContact || !existingContact.email) {
+  const existingContact = await Database.readData<ContactSettingsData | null>('contact', null);
+  if (forceSeed || !existingContact || !existingContact.email) {
     const defaultContact: ContactSettingsData = {
       email: 'admissions@scholarbridge.org',
       phone: '+49 89 289 01',
@@ -162,16 +163,16 @@ export async function initializeJsonDatabase(forceDiskWrite: boolean = false): P
       },
       updatedAt: new Date().toISOString()
     };
-    await JsonDatabase.writeData('contact', defaultContact);
+    await Database.writeData('contact', defaultContact);
   }
 
   // 9. Contact Messages
-  if (forceDiskWrite || !(await JsonDatabase.findAll('contactMessages'))) {
-    await JsonDatabase.writeData('contactMessages', []);
+  if (forceSeed || !(await Database.findAll('contactMessages'))) {
+    await Database.writeData('contactMessages', []);
   }
 
   // 10. Social Media
-  if (forceDiskWrite || (await JsonDatabase.findAll<SocialMediaRecord>('socialMedia')).length === 0) {
+  if (forceSeed || (await Database.findAll<SocialMediaRecord>('socialMedia')).length === 0) {
     const defaultSocial: SocialMediaRecord[] = [
       {
         id: 'soc-1',
@@ -222,17 +223,17 @@ export async function initializeJsonDatabase(forceDiskWrite: boolean = false): P
         updatedAt: new Date().toISOString()
       }
     ];
-    await JsonDatabase.writeData('socialMedia', defaultSocial);
+    await Database.writeData('socialMedia', defaultSocial);
   }
 
   // 11. Media Library
-  if (forceDiskWrite || !(await JsonDatabase.findAll('media'))) {
-    await JsonDatabase.writeData('media', []);
+  if (forceSeed || !(await Database.findAll('media'))) {
+    await Database.writeData('media', []);
   }
 
   // 12. Site Settings
-  const existingSettings = await JsonDatabase.readData<SettingsData | null>('settings', null);
-  if (forceDiskWrite || !existingSettings || !existingSettings.siteName) {
+  const existingSettings = await Database.readData<SettingsData | null>('settings', null);
+  if (forceSeed || !existingSettings || !existingSettings.siteName) {
     const defaultSettings: SettingsData = {
       siteName: 'ScholarBridge',
       siteUrl: process.env.CLIENT_URL || 'http://localhost:3000',
@@ -291,12 +292,12 @@ export async function initializeJsonDatabase(forceDiskWrite: boolean = false): P
       defaultLanguage: 'en',
       updatedAt: new Date().toISOString()
     };
-    await JsonDatabase.writeData('settings', defaultSettings);
+    await Database.writeData('settings', defaultSettings);
   }
 
   // 13. SEO Global Settings
-  const existingSeo = await JsonDatabase.readData<SeoSettingsData | null>('seo', null);
-  if (forceDiskWrite || !existingSeo || !existingSeo.siteTitle) {
+  const existingSeo = await Database.readData<SeoSettingsData | null>('seo', null);
+  if (forceSeed || !existingSeo || !existingSeo.siteTitle) {
     const defaultSeo: SeoSettingsData = {
       siteTitle: 'ScholarBridge - International Scholarships, Grants & Study Abroad',
       siteDescription: 'Search and apply for fully funded international scholarships, government grants, DAAD, Chevening, MEXT, and university fellowships worldwide.',
@@ -321,11 +322,11 @@ export async function initializeJsonDatabase(forceDiskWrite: boolean = false): P
       robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
       updatedAt: new Date().toISOString()
     };
-    await JsonDatabase.writeData('seo', defaultSeo);
+    await Database.writeData('seo', defaultSeo);
   }
 
   // 14. Advertisements & Google AdSense configuration
-  if (forceDiskWrite || (await JsonDatabase.findAll<AdvertisementRecord>('advertisements')).length === 0) {
+  if (forceSeed || (await Database.findAll<AdvertisementRecord>('advertisements')).length === 0) {
     const defaultAds: AdvertisementRecord[] = [
       {
         id: 'ad-top-banner',
@@ -370,11 +371,11 @@ export async function initializeJsonDatabase(forceDiskWrite: boolean = false): P
         updatedAt: new Date().toISOString()
       }
     ];
-    await JsonDatabase.writeData('advertisements', defaultAds);
+    await Database.writeData('advertisements', defaultAds);
   }
 
   // 15. Navigation Menu
-  if (forceDiskWrite || (await JsonDatabase.findAll<NavigationRecord>('navigation')).length === 0) {
+  if (forceSeed || (await Database.findAll<NavigationRecord>('navigation')).length === 0) {
     const defaultNav: NavigationRecord[] = [
       { id: 'nav-1', label: 'Explore Scholarships', url: '/scholarships', position: 1, enabled: true, target: '_self', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
       { id: 'nav-2', label: 'By Country', url: '/countries', position: 2, enabled: true, target: '_self', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
@@ -383,27 +384,27 @@ export async function initializeJsonDatabase(forceDiskWrite: boolean = false): P
       { id: 'nav-5', label: 'Deadline Calendar', url: '/calendar', position: 5, enabled: true, target: '_self', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
       { id: 'nav-6', label: 'About Us', url: '/about', position: 6, enabled: true, target: '_self', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
     ];
-    await JsonDatabase.writeData('navigation', defaultNav);
+    await Database.writeData('navigation', defaultNav);
   }
 
   // 16. Pages
-  if (forceDiskWrite || (await JsonDatabase.findAll('pages')).length === 0) {
-    await JsonDatabase.writeData('pages', []);
+  if (forceSeed || (await Database.findAll('pages')).length === 0) {
+    await Database.writeData('pages', []);
   }
 
   // 17. Audit Logs
-  if (forceDiskWrite || !(await JsonDatabase.findAll('auditLogs'))) {
-    await JsonDatabase.writeData('auditLogs', []);
+  if (forceSeed || !(await Database.findAll('auditLogs'))) {
+    await Database.writeData('auditLogs', []);
   }
 
   // 18. Subscribers
-  if (forceDiskWrite || (await JsonDatabase.findAll('subscribers')).length === 0) {
-    await JsonDatabase.writeData('subscribers', [
+  if (forceSeed || (await Database.findAll('subscribers')).length === 0) {
+    await Database.writeData('subscribers', [
       { id: 'sub-1', email: 'alex.scholar@gmail.com', subscribedAt: '2026-08-01', active: true },
       { id: 'sub-2', email: 'elena.student@outlook.com', subscribedAt: '2026-08-05', active: true },
       { id: 'sub-3', email: 'raj.tech@yahoo.com', subscribedAt: '2026-08-10', active: true }
     ]);
   }
 
-  console.log('[JsonDB] All JSON database files verified and initialized successfully.');
+  console.log('[MongoDB] All MongoDB files verified and initialized successfully.');
 }

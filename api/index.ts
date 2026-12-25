@@ -1,7 +1,8 @@
 import express, { Request, Response } from 'express';
+import { getDatabaseHealth } from '../backend/services/database.js';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
-import { initializeJsonDatabase } from '../backend/services/initData.js';
+import { initializeDatabase } from '../backend/services/initData.js';
 import { publicRouter } from '../backend/routes/publicRoutes.js';
 import { adminAuthRouter } from '../backend/routes/adminAuthRoutes.js';
 import { adminCrudRouter } from '../backend/routes/adminCrudRoutes.js';
@@ -10,8 +11,8 @@ import { errorHandler } from '../backend/middleware/errorHandler.js';
 
 const app = express();
 
-// Initialize JSON database safely in memory & disk
-initializeJsonDatabase().catch((err) => {
+// Initialize MongoDB safely in memory & disk
+initializeDatabase().catch((err) => {
   console.warn('[Vercel Serverless] JSON DB initialization notice:', err);
 });
 
@@ -23,9 +24,9 @@ app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 app.use(sitemapRobotsRouter);
 
 // Health endpoints
-app.get(['/api/health', '/health'], (_req: Request, res: Response) => {
+app.get(['/api/health', '/health'], async (_req: Request, res: Response) => {
   res.json({
-    status: 'ok',
+    status: 'ok', database: await getDatabaseHealth(),
     platform: 'Vercel Serverless / Cloud Run',
     timestamp: new Date().toISOString()
   });
@@ -46,4 +47,4 @@ app.use('/', publicRouter);
 // Central Error Handler
 app.use(errorHandler);
 
-export default async function handler(req: any, res: any) { await initializeJsonDatabase().catch(() => {}); return (app as any)(req, res); }
+export default async function handler(req: any, res: any) { await initializeDatabase().catch(() => {}); return (app as any)(req, res); }

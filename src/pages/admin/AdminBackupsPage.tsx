@@ -48,7 +48,7 @@ export const AdminBackupsPage: React.FC = () => {
       addToast({
         type: 'success',
         title: 'Backup Downloaded',
-        message: 'All JSON database collections downloaded successfully.'
+        message: 'All MongoDB collections downloaded successfully.'
       });
     } catch (err) {
       addToast({ type: 'error', title: 'Error', message: 'Failed to generate JSON snapshot backup.' });
@@ -87,7 +87,7 @@ export const AdminBackupsPage: React.FC = () => {
   return (
     <AdminLayout
       title="Database Snapshots & Disaster Recovery"
-      subtitle="Export and restore full JSON database snapshots for complete data protection and site migrations"
+      subtitle="Export and restore full MongoDB snapshots for complete data protection and site migrations"
     >
       <div className="space-y-6 max-w-5xl">
         {/* Top Cards */}
