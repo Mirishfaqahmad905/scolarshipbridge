@@ -1,6 +1,6 @@
 import fs from 'fs/promises';
 import path from 'path';
-import { DATA_DIR, BACKUPS_DIR, JsonDatabase } from './jsonDatabase';
+import { DATA_DIR, BACKUPS_DIR, JsonDatabase } from './jsonDatabase.js';
 
 const REQUIRED_FILES = [
   'admins.json',

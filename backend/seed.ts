@@ -1,4 +1,4 @@
-import { initializeJsonDatabase } from './services/initData';
+import { initializeJsonDatabase } from './services/initData.js';
 
 async function runSeed() {
   console.log('🌱 [Seed] Starting ScholarBridge JSON database seed...');

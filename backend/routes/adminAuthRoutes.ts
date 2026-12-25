@@ -2,8 +2,8 @@ import { Router, Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { timingSafeEqual } from 'crypto';
-import { authenticateAdmin, AuthRequest, getJwtSecret } from '../middleware/auth';
-import { logAdminAction } from '../middleware/auditLog';
+import { authenticateAdmin, AuthRequest, getJwtSecret } from '../middleware/auth.js';
+import { logAdminAction } from '../middleware/auditLog.js';
 
 export const adminAuthRouter = Router();
 

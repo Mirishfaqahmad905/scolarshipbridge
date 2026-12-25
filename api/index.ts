@@ -1,12 +1,12 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
-import { initializeJsonDatabase } from '../backend/services/initData';
-import { publicRouter } from '../backend/routes/publicRoutes';
-import { adminAuthRouter } from '../backend/routes/adminAuthRoutes';
-import { adminCrudRouter } from '../backend/routes/adminCrudRoutes';
-import { sitemapRobotsRouter } from '../backend/routes/sitemapRobots';
-import { errorHandler } from '../backend/middleware/errorHandler';
+import { initializeJsonDatabase } from '../backend/services/initData.js';
+import { publicRouter } from '../backend/routes/publicRoutes.js';
+import { adminAuthRouter } from '../backend/routes/adminAuthRoutes.js';
+import { adminCrudRouter } from '../backend/routes/adminCrudRoutes.js';
+import { sitemapRobotsRouter } from '../backend/routes/sitemapRobots.js';
+import { errorHandler } from '../backend/middleware/errorHandler.js';
 
 const app = express();
 

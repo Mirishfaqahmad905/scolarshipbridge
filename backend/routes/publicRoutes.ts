@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { JsonDatabase } from '../services/jsonDatabase';
+import { JsonDatabase } from '../services/jsonDatabase.js';
 import { 
   ScholarshipRecord, 
   PostRecord, 
@@ -17,7 +17,7 @@ import {
   PageRecord, 
   SubscriberRecord,
   MediaRecord
-} from '../types';
+} from '../types.js';
 
 export const publicRouter = Router();
 

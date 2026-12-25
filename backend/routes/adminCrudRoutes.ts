@@ -1,9 +1,9 @@
 import { Router, Response } from 'express';
 import bcrypt from 'bcryptjs';
-import { JsonDatabase } from '../services/jsonDatabase';
-import { BackupService } from '../services/backupService';
-import { authenticateAdmin, AuthRequest, requireRole, requirePermission } from '../middleware/auth';
-import { logAdminAction } from '../middleware/auditLog';
+import { JsonDatabase } from '../services/jsonDatabase.js';
+import { BackupService } from '../services/backupService.js';
+import { authenticateAdmin, AuthRequest, requireRole, requirePermission } from '../middleware/auth.js';
+import { logAdminAction } from '../middleware/auditLog.js';
 import { 
   ScholarshipRecord, 
   PostRecord, 
@@ -23,7 +23,7 @@ import {
   AdminUser, 
   SubscriberRecord, 
   AuditLogRecord 
-} from '../types';
+} from '../types.js';
 
 export const adminCrudRouter = Router();
 

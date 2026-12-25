@@ -1,5 +1,5 @@
 
-import { JsonDatabase } from './jsonDatabase';
+import { JsonDatabase } from './jsonDatabase.js';
 import { 
    
   AboutPageData, 
@@ -10,11 +10,11 @@ import {
   NavigationRecord,
   AdvertisementRecord,
   CategoryRecord
-} from '../types';
-import { mockScholarships } from '../../src/data/mockScholarships';
-import { mockCountries } from '../../src/data/mockCountries';
-import { mockUniversities } from '../../src/data/mockUniversities';
-import { mockNewsArticles } from '../../src/data/mockNews';
+} from '../types.js';
+import { mockScholarships } from '../../src/data/mockScholarships.js';
+import { mockCountries } from '../../src/data/mockCountries.js';
+import { mockUniversities } from '../../src/data/mockUniversities.js';
+import { mockNewsArticles } from '../../src/data/mockNews.js';
 
 export async function initializeJsonDatabase(forceDiskWrite: boolean = false): Promise<void> {
   await JsonDatabase.ensureDirectories();

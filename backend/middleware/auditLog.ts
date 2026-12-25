@@ -1,6 +1,6 @@
 import { Request } from 'express';
-import { JsonDatabase } from '../services/jsonDatabase';
-import { AuditLogRecord } from '../types';
+import { JsonDatabase } from '../services/jsonDatabase.js';
+import { AuditLogRecord } from '../types.js';
 
 export async function logAdminAction(params: {
   adminId: string;

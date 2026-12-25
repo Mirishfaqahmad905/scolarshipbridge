@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
-import { JsonDatabase } from '../services/jsonDatabase';
-import { ScholarshipRecord, PostRecord, UniversityRecord, CountryRecord, CategoryRecord, SettingsData } from '../types';
+import { JsonDatabase } from '../services/jsonDatabase.js';
+import { ScholarshipRecord, PostRecord, UniversityRecord, CountryRecord, CategoryRecord, SettingsData } from '../types.js';
 
 export const sitemapRobotsRouter = Router();
 

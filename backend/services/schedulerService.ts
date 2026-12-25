@@ -1,6 +1,6 @@
-import { JsonDatabase } from './jsonDatabase';
-import { ScholarshipRecord, PostRecord } from '../types';
-import { logAdminAction } from '../middleware/auditLog';
+import { JsonDatabase } from './jsonDatabase.js';
+import { ScholarshipRecord, PostRecord } from '../types.js';
+import { logAdminAction } from '../middleware/auditLog.js';
 
 export class SchedulerService {
   private static intervalId: NodeJS.Timeout | null = null;

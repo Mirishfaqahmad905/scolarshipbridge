@@ -5,13 +5,13 @@ import cookieParser from 'cookie-parser';
 import dotenv from 'dotenv';
 import { createServer as createViteServer } from 'vite';
 
-import { initializeJsonDatabase } from './backend/services/initData';
-import { SchedulerService } from './backend/services/schedulerService';
-import { publicRouter } from './backend/routes/publicRoutes';
-import { adminAuthRouter } from './backend/routes/adminAuthRoutes';
-import { adminCrudRouter } from './backend/routes/adminCrudRoutes';
-import { sitemapRobotsRouter } from './backend/routes/sitemapRobots';
-import { errorHandler } from './backend/middleware/errorHandler';
+import { initializeJsonDatabase } from './backend/services/initData.js';
+import { SchedulerService } from './backend/services/schedulerService.js';
+import { publicRouter } from './backend/routes/publicRoutes.js';
+import { adminAuthRouter } from './backend/routes/adminAuthRoutes.js';
+import { adminCrudRouter } from './backend/routes/adminCrudRoutes.js';
+import { sitemapRobotsRouter } from './backend/routes/sitemapRobots.js';
+import { errorHandler } from './backend/middleware/errorHandler.js';
 
 dotenv.config();
 

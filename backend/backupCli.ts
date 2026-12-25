@@ -1,4 +1,4 @@
-import { BackupService } from './services/backupService';
+import { BackupService } from './services/backupService.js';
 
 async function runBackup() {
   console.log('💾 [Backup] Starting ScholarBridge JSON database snapshot...');

@@ -1,9 +1,9 @@
 import fs from 'fs/promises';
 import path from 'path';
-import { mockScholarships } from '../../src/data/mockScholarships';
-import { mockCountries } from '../../src/data/mockCountries';
-import { mockUniversities } from '../../src/data/mockUniversities';
-import { mockNewsArticles } from '../../src/data/mockNews';
+import { mockScholarships } from '../../src/data/mockScholarships.js';
+import { mockCountries } from '../../src/data/mockCountries.js';
+import { mockUniversities } from '../../src/data/mockUniversities.js';
+import { mockNewsArticles } from '../../src/data/mockNews.js';
 
 // Detect writable directory for serverless / containers
 function resolveDataDirectory(): string {
