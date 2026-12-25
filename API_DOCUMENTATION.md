@@ -14,8 +14,8 @@
 - **Request Body**:
 ```json
 {
-  "username": "mirishfaqahmad",
-  "password": "ScholarBridge2026Admin!"
+  "username": "admin",
+  "password": "<value of ADMIN_PASSWORD / ADMIN_PASSWORD_HASH env var>"
 }
 ```
 - **Response (200 OK)**:
@@ -26,7 +26,7 @@
   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
   "user": {
     "id": "admin-super-01",
-    "username": "mirishfaqahmad",
+    "username": "admin",
     "email": "admin@scholarbridge.org",
     "role": "superadmin",
     "permissions": ["all"],
