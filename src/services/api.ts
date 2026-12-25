@@ -427,43 +427,6 @@ export const scholarshipApi = {
         }
         return response.data;
       } catch (err: any) {
-        // Master credential client-side fallback for Vercel/offline static deployment
-        const isMasterUser =
-          cleanUser === 'mirishfaqahmad' ||
-          cleanUser === 'admin@scholarbridge.org' ||
-          cleanUser === 'admin' ||
-          cleanUser === 'techhub905@gmail.com';
-        
-        const isMasterPass =
-          cleanPass === 'AAshfAAq;' ||
-          cleanPass === 'AAshfAAq' ||
-          cleanPass.toLowerCase() === 'aashfaaq;' ||
-          cleanPass.toLowerCase() === 'aashfaaq' ||
-          cleanPass === 'ScholarBridge2026Admin!';
-
-        if (isMasterUser && isMasterPass) {
-          const fallbackAdmin = {
-            id: 'admin-super-01',
-            username: 'mirishfaqahmad',
-            email: 'admin@scholarbridge.org',
-            role: 'superadmin',
-            permissions: ['all'],
-            status: 'active',
-            lastLogin: new Date().toISOString()
-          };
-          const fallbackToken = `mock-jwt-${Date.now()}-superadmin`;
-          localStorage.setItem('scholarbridge_admin_token', fallbackToken);
-          localStorage.setItem('scholarbridge_admin_user', JSON.stringify(fallbackAdmin));
-          localStorage.setItem('scholarshipbride_admin_user', JSON.stringify(fallbackAdmin));
-
-          return {
-            success: true,
-            message: 'Sign in successful (verified administrator mode)',
-            token: fallbackToken,
-            user: fallbackAdmin,
-            data: fallbackAdmin
-          };
-        }
 
         throw err;
       }
