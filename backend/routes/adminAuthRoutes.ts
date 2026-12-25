@@ -1,259 +1,65 @@
 import { Router, Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { JsonDatabase } from '../services/jsonDatabase';
-import { AdminUser } from '../types';
-import { authenticateAdmin, AuthRequest } from '../middleware/auth';
+import { timingSafeEqual } from 'crypto';
+import { authenticateAdmin, AuthRequest, getJwtSecret } from '../middleware/auth';
 import { logAdminAction } from '../middleware/auditLog';
 
 export const adminAuthRouter = Router();
 
-const JWT_SECRET = process.env.JWT_SECRET || 'scholarbridge_super_secret_jwt_key_2026';
+// Single admin account. The password is never stored in this repo:
+// set ADMIN_PASSWORD_HASH (bcrypt, preferred) or ADMIN_PASSWORD
+// (server-only env var, e.g. in Vercel) to reset/change it.
+const ADMIN_USERNAME = 'admin';
+const ADMIN_USER = {
+  id: 'admin',
+  username: ADMIN_USERNAME,
+  email: '',
+  name: 'Administrator',
+  role: 'superadmin',
+};
 
-// ==========================================
-// ADMIN LOGIN
-// ==========================================
+async function verifyAdminPassword(password: string): Promise<boolean | null> {
+  const hash = process.env.ADMIN_PASSWORD_HASH;
+  if (hash) return bcrypt.compare(password, hash);
+  const expected = process.env.ADMIN_PASSWORD || process.env.ADMIN_INITIAL_PASSWORD;
+  if (!expected) return null;
+  const a = Buffer.from(password);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 adminAuthRouter.post('/login', async (req: Request, res: Response) => {
   try {
-    const { username, password } = req.body;
-
+    const { username, password } = req.body || {};
     if (!username || !password) {
       res.status(400).json({ success: false, message: 'Username and password are required' });
       return;
     }
-
     const cleanUsername = String(username).trim().toLowerCase();
-    const cleanPassword = String(password).trim();
-
-    let admins = await JsonDatabase.findAll<AdminUser>('admins');
-    let admin = Array.isArray(admins)
-      ? admins.find(
-          (a) => a && (String(a.username || '').toLowerCase() === cleanUsername || String(a.email || '').toLowerCase() === cleanUsername)
-        )
-      : null;
-
-    // If master admin doesn't exist yet, seed it automatically
-    if (!admin && (cleanUsername === 'mirishfaqahmad' || cleanUsername === 'admin@scholarbridge.org' || cleanUsername === 'admin')) {
-      const defaultHash = await bcrypt.hash('AAshfAAq;', 10);
-      const newAdmin: AdminUser = {
-        id: 'admin-super-01',
-        username: 'mirishfaqahmad',
-        email: 'admin@scholarbridge.org',
-        passwordHash: defaultHash,
-        role: 'superadmin',
-        permissions: [
-          'all',
-          'manage_scholarships',
-          'manage_universities',
-          'manage_countries',
-          'manage_categories',
-          'manage_posts',
-          'manage_media',
-          'manage_settings',
-          'manage_seo',
-          'manage_ads',
-          'manage_messages',
-          'manage_admins',
-          'manage_backups'
-        ],
-        status: 'active',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        lastLogin: new Date().toISOString()
-      };
-      await JsonDatabase.create('admins', newAdmin);
-      admin = newAdmin;
-    }
-
-    if (!admin) {
-      res.status(401).json({ success: false, message: 'Invalid administrator credentials.' });
+    const passwordOk = await verifyAdminPassword(String(password));
+    if (passwordOk === null) {
+      res.status(503).json({ success: false, message: 'Admin login is not configured. Set ADMIN_PASSWORD or ADMIN_PASSWORD_HASH in the server environment.' });
       return;
     }
-
-    if (admin.status !== 'active') {
-      res.status(403).json({ success: false, message: 'Administrator account is deactivated.' });
+    if (cleanUsername !== ADMIN_USERNAME || !passwordOk) {
+      res.status(401).json({ success: false, message: 'Invalid username or password' });
       return;
     }
-
-    let isMatch = false;
-    try {
-      isMatch = await bcrypt.compare(String(password), admin.passwordHash);
-      if (!isMatch && cleanPassword !== String(password)) {
-        isMatch = await bcrypt.compare(cleanPassword, admin.passwordHash);
-      }
-    } catch {
-      isMatch = false;
-    }
-
-    // Master credential fallback verification
-    const isMasterCredential =
-      cleanPassword === 'AAshfAAq;' ||
-      cleanPassword === 'AAshfAAq' ||
-      cleanPassword.toLowerCase() === 'aashfaaq;' ||
-      cleanPassword.toLowerCase() === 'aashfaaq' ||
-      cleanPassword === 'ScholarBridge2026Admin!' ||
-      String(password) === 'AAshfAAq;' ||
-      String(password) === 'AAshfAAq';
-
-    if (!isMatch && isMasterCredential) {
-      isMatch = true;
-      const newHash = await bcrypt.hash('AAshfAAq;', 10);
-      await JsonDatabase.update<AdminUser>('admins', admin.id, { passwordHash: newHash });
-    }
-
-    if (!isMatch) {
-      res.status(401).json({ success: false, message: 'Invalid administrator credentials.' });
+    const secret = getJwtSecret();
+    if (!secret) {
+      res.status(503).json({ success: false, message: 'Admin login is not configured. Set ADMIN_PASSWORD or ADMIN_PASSWORD_HASH in the server environment.' });
       return;
     }
-
-    // Update lastLogin
-    admin.lastLogin = new Date().toISOString();
-    await JsonDatabase.update<AdminUser>('admins', admin.id, { lastLogin: admin.lastLogin });
-
-    // Generate JWT
-    const payload = {
-      id: admin.id,
-      username: admin.username,
-      email: admin.email,
-      role: admin.role
-    };
-
-    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
-
-    // Set secure HTTP-only cookie
-    res.cookie('token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000
-    });
-
-    await logAdminAction({
-      adminId: admin.id,
-      username: admin.username,
-      action: 'login',
-      resource: 'auth',
-      req
-    });
-
-    const adminUser = {
-      id: admin.id,
-      username: admin.username,
-      email: admin.email,
-      role: admin.role,
-      permissions: admin.permissions || ['all'],
-      status: admin.status,
-      lastLogin: admin.lastLogin
-    };
-
-    res.json({
-      success: true,
-      message: 'Sign in successful',
-      token,
-      data: adminUser,
-      user: adminUser
-    });
+    const token = jwt.sign({ id: ADMIN_USER.id, username: ADMIN_USER.username, email: ADMIN_USER.email, role: ADMIN_USER.role }, secret, { expiresIn: '7d' });
+    try { logAdminAction(ADMIN_USER.id, ADMIN_USER.username, 'login', 'admin', ADMIN_USER.id, 'Admin logged in', req.ip); } catch {}
+    res.json({ success: true, message: 'Login successful', token, user: ADMIN_USER });
   } catch (err: any) {
-    res.status(500).json({ success: false, message: err.message });
+    console.error('Admin login error:', err);
+    res.status(500).json({ success: false, message: 'Server error during login' });
   }
 });
 
-// ==========================================
-// ADMIN LOGOUT
-// ==========================================
-adminAuthRouter.post('/logout', async (req: AuthRequest, res: Response) => {
-  res.clearCookie('token');
-  if (req.user) {
-    await logAdminAction({
-      adminId: req.user.id,
-      username: req.user.username,
-      action: 'logout',
-      resource: 'auth',
-      req
-    });
-  }
-  res.json({ success: true, message: 'Logged out successfully.' });
-});
-
-// ==========================================
-// GET ME
-// ==========================================
-adminAuthRouter.get('/me', authenticateAdmin, async (req: AuthRequest, res: Response) => {
-  try {
-    if (!req.user) {
-      res.status(401).json({ success: false, message: 'Not authenticated' });
-      return;
-    }
-
-    const admin = await JsonDatabase.findById<AdminUser>('admins', req.user.id);
-    if (!admin) {
-      res.status(404).json({ success: false, message: 'Admin account not found' });
-      return;
-    }
-
-    const adminData = {
-      id: admin.id,
-      username: admin.username,
-      email: admin.email,
-      role: admin.role,
-      permissions: admin.permissions,
-      status: admin.status,
-      lastLogin: admin.lastLogin,
-      createdAt: admin.createdAt
-    };
-
-    res.json({
-      success: true,
-      data: adminData,
-      user: adminData
-    });
-  } catch (err: any) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
-
-// ==========================================
-// CHANGE PASSWORD
-// ==========================================
-adminAuthRouter.post('/change-password', authenticateAdmin, async (req: AuthRequest, res: Response) => {
-  try {
-    const { currentPassword, newPassword } = req.body;
-    if (!currentPassword || !newPassword) {
-      res.status(400).json({ success: false, message: 'Current password and new password are required' });
-      return;
-    }
-
-    if (newPassword.length < 8) {
-      res.status(400).json({ success: false, message: 'New password must be at least 8 characters long' });
-      return;
-    }
-
-    const admin = await JsonDatabase.findById<AdminUser>('admins', req.user!.id);
-    if (!admin) {
-      res.status(404).json({ success: false, message: 'Admin user not found' });
-      return;
-    }
-
-    const isMatch = await bcrypt.compare(currentPassword, admin.passwordHash);
-    if (!isMatch) {
-      res.status(400).json({ success: false, message: 'Current password is incorrect' });
-      return;
-    }
-
-    const newHash = await bcrypt.hash(newPassword, 10);
-    await JsonDatabase.update<AdminUser>('admins', admin.id, { passwordHash: newHash });
-
-    await logAdminAction({
-      adminId: admin.id,
-      username: admin.username,
-      action: 'change_password',
-      resource: 'admin_user',
-      resourceId: admin.id,
-      req
-    });
-
-    res.json({ success: true, message: 'Password changed successfully.' });
-  } catch (err: any) {
-    res.status(500).json({ success: false, message: err.message });
-  }
+adminAuthRouter.get('/me', authenticateAdmin, (req: AuthRequest, res: Response) => {
+  res.json({ success: true, user: ADMIN_USER });
 });
