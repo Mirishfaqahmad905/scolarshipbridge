@@ -166,7 +166,7 @@ export const ScholarshipCard: React.FC<ScholarshipCardProps> = ({ scholarship, v
       {/* Card Image Banner */}
       <div className="relative h-44 w-full overflow-hidden bg-slate-100">
         <img
-          src={scholarship.image}
+          src={scholarship.imageUrl || scholarship.bannerImage || scholarship.featuredImage || scholarship.image || `/api/banners/${scholarship.id}.svg`} onError={(e) => { const t = e.currentTarget; if (!t.src.includes('/api/banners/')) t.src = `/api/banners/${scholarship.id}.svg`; }}
           alt={scholarship.title}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           loading="lazy"
