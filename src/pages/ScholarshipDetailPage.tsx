@@ -124,7 +124,7 @@ export const ScholarshipDetailPage: React.FC = () => {
         {/* Top Banner Image with Overlay */}
         <div className="relative h-64 sm:h-80 w-full overflow-hidden bg-slate-900">
           <img
-            src={scholarship.image}
+            src={scholarship.imageUrl || scholarship.bannerImage || scholarship.featuredImage || scholarship.image || `/api/banners/${scholarship.id}.svg`} onError={(e) => { const t = e.currentTarget; if (!t.src.includes('/api/banners/')) t.src = `/api/banners/${scholarship.id}.svg`; }}
             alt={scholarship.title}
             className="w-full h-full object-cover opacity-60"
           />
