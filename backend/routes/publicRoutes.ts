@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { JsonDatabase } from '../services/jsonDatabase.js';
+import { JsonDatabase } from '../services/jsonDatabase.js'; import { withBanner, scholarshipBannerSvg } from '../services/banner.js';
 import { 
   ScholarshipRecord, 
   PostRecord, 
@@ -26,7 +26,7 @@ export const publicRouter = Router();
 // ==========================================
 publicRouter.get('/scholarships', async (req: Request, res: Response) => {
   try {
-    const list = await JsonDatabase.findAll<ScholarshipRecord>('scholarships');
+    const list = (await JsonDatabase.findAll<ScholarshipRecord>('scholarships')).map((s:any)=>withBanner(s));
     
     // Query params
     const search = ((req.query.search || req.query.q || '') as string).toLowerCase().trim();
@@ -176,7 +176,7 @@ publicRouter.get('/scholarships', async (req: Request, res: Response) => {
 publicRouter.get('/scholarships/:slug', async (req: Request, res: Response) => {
   try {
     const { slug } = req.params;
-    const list = await JsonDatabase.findAll<ScholarshipRecord>('scholarships');
+    const list = (await JsonDatabase.findAll<ScholarshipRecord>('scholarships')).map((s:any)=>withBanner(s));
     const item = list.find((s) => s.slug === slug || s.id === slug);
 
     if (!item) {
@@ -558,3 +558,6 @@ publicRouter.get('/media/:id', async (req: Request, res: Response) => {
     res.status(500).json({ success: false, message: err.message });
   }
 });
+
+// Unique generated poster/banner per scholarship (stored imageUrl points here unless admin uploads).
+publicRouter.get('/banners/:file', async (req: Request, res: Response) => { try { const id = decodeURIComponent(String(req.params.file || '')).replace(/\.svg$/i, ''); const list:any[] = await JsonDatabase.findAll<ScholarshipRecord>('scholarships'); const record = list.find((s:any)=>String(s.id)===id || String(s.slug||'')===id) || { id, title:'Scholarship Opportunity', country:'International' }; res.setHeader('Content-Type','image/svg+xml; charset=utf-8'); res.setHeader('Cache-Control','public, max-age=86400'); res.send(scholarshipBannerSvg(record)); } catch { res.status(500).send('banner error'); } });
