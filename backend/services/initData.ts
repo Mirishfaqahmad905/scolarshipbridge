@@ -21,7 +21,7 @@ export async function initializeJsonDatabase(forceDiskWrite: boolean = false): P
 
 
   // 2. Scholarships
-  { const existing:any[] = forceDiskWrite ? [] : await JsonDatabase.findAll('scholarships'); const seen = new Set(existing.flatMap((x:any)=>[x.id, String(x.title||'').toLowerCase()])); const merged = [...existing, ...[...mockScholarships, ...scholarships2027].filter((x:any)=>!seen.has(x.id) && !seen.has(String(x.title).toLowerCase()))]; if (forceDiskWrite || merged.length !== existing.length) {
+  { const existing:any[] = forceDiskWrite ? [] : await JsonDatabase.findAll('scholarships'); const seen = new Set(existing.flatMap((x:any)=>[x.id, String(x.title||'').toLowerCase()])); const merged = [...existing, ...[...mockScholarships, ...scholarships2027].filter((x:any)=>{const t=String(x.title).toLowerCase(); if(seen.has(x.id)||seen.has(t)) return false; seen.add(x.id); seen.add(t); return true;})]; if (forceDiskWrite || merged.length !== existing.length) {
     await JsonDatabase.writeData('scholarships', merged); }
   }
 
