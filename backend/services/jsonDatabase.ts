@@ -80,19 +80,6 @@ const DEFAULT_CATEGORIES = [
   }
 ];
 
-const DEFAULT_ADMIN = {
-  id: 'admin-super-01',
-  username: 'mirishfaqahmad',
-  email: 'admin@scholarbridge.org',
-  // bcrypt hash for 'AAshfAAq;'
-  passwordHash: '$2a$10$f/dflQ7z845H4h0yKz.G7.2k6yPj6oX5sI1wQpL8Y1jE6uEwM7Sca',
-  role: 'superadmin',
-  permissions: ['all'],
-  status: 'active',
-  createdAt: '2026-01-01T00:00:00.000Z',
-  updatedAt: new Date().toISOString(),
-  lastLogin: null
-};
 
 const DEFAULT_SETTINGS = {
   siteName: 'ScholarBridge',
@@ -206,7 +193,7 @@ export class JsonDatabase {
     ['universities', [...mockUniversities]],
     ['posts', [...mockNewsArticles]],
     ['categories', [...DEFAULT_CATEGORIES]],
-    ['admins', [DEFAULT_ADMIN]],
+    ['admins', []],
     ['settings', { ...DEFAULT_SETTINGS }],
     ['seo', { ...DEFAULT_SEO }],
     ['about', { ...DEFAULT_ABOUT }],
