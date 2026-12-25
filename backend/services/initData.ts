@@ -11,7 +11,7 @@ import {
   AdvertisementRecord,
   CategoryRecord
 } from '../types.js';
-import { mockScholarships } from '../../src/data/mockScholarships.js';
+import { mockScholarships } from '../../src/data/mockScholarships.js'; import { scholarships2027 } from '../../src/data/scholarships2027.js';
 import { mockCountries } from '../../src/data/mockCountries.js';
 import { mockUniversities } from '../../src/data/mockUniversities.js';
 import { mockNewsArticles } from '../../src/data/mockNews.js';
@@ -21,8 +21,8 @@ export async function initializeJsonDatabase(forceDiskWrite: boolean = false): P
 
 
   // 2. Scholarships
-  if (forceDiskWrite || (await JsonDatabase.findAll('scholarships')).length === 0) {
-    await JsonDatabase.writeData('scholarships', mockScholarships);
+  { const existing:any[] = forceDiskWrite ? [] : await JsonDatabase.findAll('scholarships'); const seen = new Set(existing.flatMap((x:any)=>[x.id, String(x.title||'').toLowerCase()])); const merged = [...existing, ...[...mockScholarships, ...scholarships2027].filter((x:any)=>!seen.has(x.id) && !seen.has(String(x.title).toLowerCase()))]; if (forceDiskWrite || merged.length !== existing.length) {
+    await JsonDatabase.writeData('scholarships', merged); }
   }
 
   // 3. Universities
