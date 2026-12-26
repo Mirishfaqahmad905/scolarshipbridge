@@ -22,7 +22,7 @@ import {
 import { useApp } from '../../context/AppContext';
 
 export const Navbar: React.FC = () => {
-  const { bookmarks, currentUser, login, logout } = useApp();
+  const { bookmarks, currentUser, logout } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scholarshipDropdown, setScholarshipDropdown] = useState(false);
   const [countriesDropdown, setCountriesDropdown] = useState(false);
@@ -163,7 +163,7 @@ export const Navbar: React.FC = () => {
                     to="/scholarships"
                     className="flex items-center justify-between px-3 py-2 mt-1 text-xs font-bold text-indigo-600 bg-indigo-50/50 hover:bg-indigo-100/70 rounded-lg mx-2 transition-colors"
                   >
-                    <span>Browse All 500+ Scholarships</span>
+                    <span>Browse All 47 Scholarships</span>
                     <span>&rarr;</span>
                   </Link>
                 </div>
@@ -369,7 +369,7 @@ export const Navbar: React.FC = () => {
               ) : (
                 <button
                   id="nav-btn-signin"
-                  onClick={() => login('scholar@example.com', 'user')}
+                  onClick={() => navigate('/admin/login')}
                   className="px-3.5 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-colors"
                 >
                   Sign In
@@ -414,31 +414,6 @@ export const Navbar: React.FC = () => {
                       <UserIcon className="w-4 h-4 text-slate-400" />
                       <span>Profile & Alert Preferences</span>
                     </Link>
-                  </div>
-
-                  {/* Switch Role Quick Tester */}
-                  <div className="px-4 py-2 border-t border-slate-100 bg-slate-50/60">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
-                      Quick Prototype Role Switch
-                    </span>
-                    <div className="flex gap-1.5">
-                      <button
-                        onClick={() => login('admin@scholarbridge.org', 'admin')}
-                        className={`flex-1 text-[10px] font-semibold py-1 rounded border ${
-                          currentUser.role === 'admin' ? 'bg-amber-500 text-white border-amber-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-                        }`}
-                      >
-                        Admin Mode
-                      </button>
-                      <button
-                        onClick={() => login('student@gmail.com', 'user')}
-                        className={`flex-1 text-[10px] font-semibold py-1 rounded border ${
-                          currentUser.role === 'user' ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-                        }`}
-                      >
-                        Student Mode
-                      </button>
-                    </div>
                   </div>
 
                   <div className="border-t border-slate-100 pt-1">
