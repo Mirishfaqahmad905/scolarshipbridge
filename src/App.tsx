@@ -26,7 +26,7 @@ import { CalendarPage } from './pages/CalendarPage';
 import { OpportunitiesPage } from './pages/OpportunitiesPage';
 import { UserProfilePage } from './pages/UserProfilePage';
 import { ServicesPage } from './pages/ServicesPage';
-import { AboutPage, ContactPage, PrivacyPolicyPage } from './pages/AboutContactPages';
+import { AboutPage, ContactPage, PrivacyPolicyPage, TermsPage, DisclaimerPage, EditorialPolicyPage } from './pages/AboutContactPages';
 
 // Scroll to top component on route changes
 const ScrollToTop: React.FC = () => {
@@ -85,7 +85,7 @@ const MainLayout: React.FC = () => {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
-          <Route path="/terms" element={<PrivacyPolicyPage />} />
+          <Route path="/terms" element={<TermsPage />} />            <Route path="/disclaimer" element={<DisclaimerPage />} />            <Route path="/editorial-policy" element={<EditorialPolicyPage />} />
           <Route path="/disclaimer" element={<AboutPage />} />
           
           {/* Fallback route */}
