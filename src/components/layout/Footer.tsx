@@ -431,7 +431,7 @@ export const Footer: React.FC = () => {
           <div className="flex items-center gap-6">
             <Link to="/privacy" className="hover:text-slate-300 transition-colors">Privacy Policy</Link>
             <Link to="/terms" className="hover:text-slate-300 transition-colors">Terms of Service</Link>
-            <Link to="/disclaimer" className="hover:text-slate-300 transition-colors">Disclaimer</Link>
+            <Link to="/disclaimer" className="hover:text-slate-300 transition-colors">Disclaimer</Link>            <Link to="/editorial-policy" className="hover:text-slate-300 transition-colors">Editorial Policy</Link>
             <Link to="/contact" className="hover:text-slate-300 transition-colors">Contact Us</Link>
           </div>
         </div>
