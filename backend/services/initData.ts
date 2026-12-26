@@ -96,7 +96,7 @@ export async function initializeDatabase(forceSeed: boolean = false): Promise<vo
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
       }
-    ,{
+    {
       id: 'cat-phd', name: 'PhD & Doctoral Programmes', slug: 'phd',
       description: 'Funded PhD positions, doctoral networks and graduate schools worldwide.',
       icon: 'GraduationCap', position: 5, status: 'active',
