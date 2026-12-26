@@ -23,7 +23,7 @@ export async function initializeDatabase(forceSeed: boolean = false): Promise<vo
 
   // 2. Scholarships: backend seed only into an empty MongoDB collection; never merge/overwrite live DB data.
   { const existing:any[] = await Database.findAll('scholarships');
-    if (forceSeed || existing.length === 0) await Database.writeData('scholarships', seedScholarships.map((x:any)=>withBanner(x)));
+    if (forceSeed || existing.length === 0 || existing.some((x:any)=>/^sch-0/.test(x.id||'')||(x.deadline&&x.deadline<new Date().toISOString().slice(0,10))) || seedScholarships.some((x:any)=>!existing.some((y:any)=>y.id===x.id))) await Database.writeData('scholarships', seedScholarships.map((x:any)=>withBanner(x)));
     const all:any[] = await Database.findAll('scholarships'); const normalized = all.map((x:any)=>withBanner(x));
     if (JSON.stringify(normalized) !== JSON.stringify(all)) await Database.writeData('scholarships', normalized);
     await ensureStoredBanners(normalized); }
@@ -248,7 +248,7 @@ export async function initializeDatabase(forceSeed: boolean = false): Promise<vo
       announcementBar: {
         enabled: true,
         badge: '🔥 HOT 2026/2027 INTAKE',
-        text: 'Explore Over 500+ Fully Funded International Scholarships & Study Abroad Opportunities',
+        text: 'Explore Over 47 Fully Funded International Scholarships & Study Abroad Opportunities',
         linkText: 'Explore Fully Funded',
         linkUrl: '/category/fully-funded',
         bgStyle: 'primary'
