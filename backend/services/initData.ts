@@ -277,7 +277,7 @@ export async function initializeDatabase(forceSeed: boolean = false): Promise<vo
       announcementBar: {
         enabled: true,
         badge: '🔥 HOT 2026/2027 INTAKE',
-        text: 'Explore Over 47 Fully Funded International Scholarships & Study Abroad Opportunities',
+        text: 'Explore Over 74 Fully Funded International Scholarships & Study Abroad Opportunities',
         linkText: 'Explore Fully Funded',
         linkUrl: '/category/fully-funded',
         bgStyle: 'primary'

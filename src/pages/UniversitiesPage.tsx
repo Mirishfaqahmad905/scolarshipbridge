@@ -33,11 +33,11 @@ interface UniversityData {
 }
 
 export const UniversitiesPage: React.FC = () => {
-  const { scholarships } = useApp();
+  const { scholarships, universities } = useApp();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCountry, setSelectedCountry] = useState<string>('all');
 
-  const universitiesList: UniversityData[] = useMemo(() => [
+  const featuredUniversities: UniversityData[] = useMemo(() => [
     {
       id: 'uni-1',
       name: 'Technical University of Munich (TUM)',
@@ -129,6 +129,21 @@ export const UniversitiesPage: React.FC = () => {
       popularFields: ['Architecture', 'Mechanical Engineering', 'Design Innovation']
     }
   ], []);
+  const universitiesList: UniversityData[] = useMemo(() => {
+    if (!universities?.length) return featuredUniversities;
+    const apiList = universities.map((u:any) => ({
+      id: u.slug || u.id, name: u.name, country: u.country, city: u.city || '', flag: '',
+      rank: u.worldRank ? `#${u.worldRank} Global QS` : 'World-ranked',
+      tuition: 'See official university page',
+      fundingOpportunities: u.popularMajors || [],
+      scholarshipCount: scholarships.filter((x:any)=>x.country===u.country).length,
+      website: u.website || '#',
+      image: u.bannerImage || `/api/thumbnails/university/${u.slug}.svg`,
+      description: u.description || '', popularFields: u.popularMajors || []
+    }));
+    const names = new Set(apiList.map((u:any)=>u.name.toLowerCase()));
+    return [...apiList, ...featuredUniversities.filter(u=>names.has(u.name.toLowerCase())===false)];
+  }, [universities, scholarships, featuredUniversities]);
 
   const countries = useMemo(() => {
     const list = new Set<string>();

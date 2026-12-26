@@ -62,7 +62,7 @@ interface AppContextType {
 const defaultAnnouncement: AnnouncementConfig = {
   enabled: true,
   badge: '🔥 HOT 2026/2027 INTAKE',
-  text: 'Explore 47 Fully Funded International Scholarships & Study Abroad Opportunities',
+  text: 'Explore 74 Fully Funded International Scholarships & Study Abroad Opportunities',
   linkText: 'Explore Fully Funded',
   linkUrl: '/category/fully-funded',
   bgStyle: 'primary'
