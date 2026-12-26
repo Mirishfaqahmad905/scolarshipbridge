@@ -100,7 +100,7 @@ export const Footer: React.FC = () => {
               Get Weekly Verified International Scholarship Alerts
             </h3>
             <p className="text-sm text-slate-400 mt-2 leading-relaxed">
-              Join over 85,000 international students receiving curated scholarship bulletins, English waiver tips, and step-by-step application breakdowns directly in their inbox.
+              Join international students receiving curated scholarship bulletins, English waiver tips, and step-by-step application breakdowns directly in their inbox.
             </p>
           </div>
 
