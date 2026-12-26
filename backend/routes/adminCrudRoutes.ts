@@ -106,7 +106,7 @@ adminCrudRouter.get('/dashboard', async (req: AuthRequest, res: Response) => {
 
           activeAdvertisements
         },
-        recentScholarships: scholarships.slice(0, 5),
+        counts: { scholarships: scholarships.length, featuredScholarships: scholarships.filter((s: any) => s && s.featured).length, posts: posts.length, universities: universities.length, countries: countries.length, categories: categories.length, pages: (await Database.findAll<PageRecord>('pages')).length, media: media.length, advertisements: ads.length, activeAds: activeAdvertisements, subscribers: subscribers.length, contactMessages: messages.length, unreadContactMessages: unreadMessages }, scholarshipStatusBreakdown: { published: publishedScholarships, draft: draftScholarships, scheduled: scheduledScholarships, expired: expiredScholarships }, recentScholarships: scholarships.slice(0, 5),
         recentPosts: posts.slice(0, 5),
         recentMessages: messages.slice(0, 5),
         recentActivity: auditLogs.slice(0, 10)
