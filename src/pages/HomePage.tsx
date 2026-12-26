@@ -122,20 +122,20 @@ export const HomePage: React.FC = () => {
           {/* Trust / Stats Metric Row */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-10 border-t border-indigo-900/60 max-w-4xl mx-auto">
             <div className="p-3 text-center">
-              <span className="block text-2xl sm:text-3xl font-black text-white">500+</span>
+              <span className="block text-2xl sm:text-3xl font-black text-white">{scholarships.length || 47}</span>
               <span className="text-xs text-indigo-200">Verified Opportunities</span>
             </div>
             <div className="p-3 text-center">
-              <span className="block text-2xl sm:text-3xl font-black text-amber-300">$120M+</span>
-              <span className="text-xs text-indigo-200">Total Grant Value</span>
+              <span className="block text-2xl sm:text-3xl font-black text-amber-300">{countries.length}</span>
+              <span className="text-xs text-indigo-200">Countries Covered</span>
             </div>
             <div className="p-3 text-center">
               <span className="block text-2xl sm:text-3xl font-black text-emerald-400">100% Free</span>
               <span className="text-xs text-indigo-200">Zero Agent Fees</span>
             </div>
             <div className="p-3 text-center">
-              <span className="block text-2xl sm:text-3xl font-black text-sky-300">85,000+</span>
-              <span className="text-xs text-indigo-200">Students Supported</span>
+              <span className="block text-2xl sm:text-3xl font-black text-sky-300">{scholarships.filter((s) => s.fundingType === 'Fully Funded').length}</span>
+              <span className="text-xs text-indigo-200">Fully Funded Listings</span>
             </div>
           </div>
 
