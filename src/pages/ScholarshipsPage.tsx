@@ -277,7 +277,7 @@ export const ScholarshipsPage: React.FC = () => {
               to="/#main-footer"
               className="block text-center w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-colors"
             >
-              Join 85k+ Students
+              Get Deadline Alerts
             </Link>
           </div>
 
