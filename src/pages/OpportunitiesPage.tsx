@@ -59,7 +59,7 @@ export const OpportunitiesPage: React.FC = () => {
             }`}
           >
             <span>{cat.icon}</span>
-            <span>{cat.label} ({cat.id === 'all' ? scholarships.length : scholarships.filter((x:any)=>x.category===cat.id).length}) ({cat.id === 'all' ? scholarships.length : scholarships.filter((x:any)=>x.category===cat.id).length})</span>
+            <span>{cat.label} ({cat.id === 'all' ? scholarships.length : scholarships.filter((x:any)=>x.category===cat.id).length})</span>
           </button>
         ))}
       </div>
