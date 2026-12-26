@@ -40,7 +40,7 @@ export async function initializeDatabase(forceSeed: boolean = false): Promise<vo
 
   // 5. Posts (News & Guides)
   if (forceSeed || (await Database.findAll('posts')).length === 0) {
-    await Database.writeData('posts', seedNewsArticles);
+    await Database.writeData('posts', seedNewsArticles.map((x:any)=>({status:'published',...x})));
   }
 
   // 6. Categories

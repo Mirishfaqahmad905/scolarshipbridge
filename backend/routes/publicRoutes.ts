@@ -204,7 +204,7 @@ publicRouter.get('/posts', async (req: Request, res: Response) => {
     const search = ((req.query.search || '') as string).toLowerCase();
 
     let filtered = list.filter((p) => {
-      if (p.status !== 'published') return false;
+      if (p.status && p.status !== 'published') return false;
       if (category && category !== 'all' && p.category !== category) return false;
       if (search && !p.title.toLowerCase().includes(search) && !p.excerpt?.toLowerCase().includes(search)) return false;
       return true;
@@ -418,7 +418,7 @@ publicRouter.get('/pages/:slug', async (req: Request, res: Response) => {
   try {
     const { slug } = req.params;
     const list = await Database.findAll<PageRecord>('pages');
-    const page = list.find((p) => p.slug === slug && p.status === 'published');
+    const page = list.find((p) => p.slug === slug && (p.status === undefined || p.status === 'published'));
 
     if (!page) {
       res.status(404).json({ success: false, message: 'Page not found' });
