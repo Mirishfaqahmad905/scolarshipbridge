@@ -32,9 +32,7 @@ export async function initializeDatabase(forceSeed: boolean = false): Promise<vo
   { const existingU:any[] = await Database.findAll('universities'); const slugs=new Set(existingU.map((u:any)=>u.slug)); const missingU=seedUniversities.filter((u:any)=>!slugs.has(u.slug)); const withThumbs=existingU.map((u:any)=>({...u,bannerImage:u.bannerImage?.startsWith('/api/')?u.bannerImage:'/api/thumbnails/university/'+u.slug+'.svg',logo:u.logo?.startsWith('/api/')?u.logo:'/api/thumbnails/university/'+u.slug+'.svg'})); if (forceSeed) await Database.writeData('universities', seedUniversities); else if (missingU.length||existingU.length===0){await Database.writeData('universities',[...withThumbs,...missingU]); console.log('[Init] Merged '+missingU.length+' new universities into MongoDB');} }
 
   // 4. Countries
-  if (forceSeed || (await Database.findAll('countries')).length === 0) {
-    await Database.writeData('countries', seedCountries);
-  }
+  { const existingC:any[] = await Database.findAll('countries'); const slugs=new Set(existingC.map((c:any)=>c.slug)); const missingC=seedCountries.filter((c:any)=>c && slugs.has(c.slug)===false); const withThumbs=existingC.map((c:any)=>({...c,image:c.image?.startsWith('/api/')?c.image:'/api/thumbnails/country/'+c.slug+'.svg',bannerImage:c.bannerImage?.startsWith('/api/')?c.bannerImage:'/api/thumbnails/country/'+c.slug+'.svg'})); if (forceSeed) await Database.writeData('countries', seedCountries); else if (missingC.length||existingC.length===0){await Database.writeData('countries',[...withThumbs,...missingC]); console.log('[Init] Merged '+missingC.length+' new countries into MongoDB');} }
 
   // 5. Posts (News & Guides)
   if (forceSeed || (await Database.findAll('posts')).length === 0) {
