@@ -62,7 +62,7 @@ interface AppContextType {
 const defaultAnnouncement: AnnouncementConfig = {
   enabled: true,
   badge: '🔥 HOT 2026/2027 INTAKE',
-  text: 'Explore Over 500+ Fully Funded International Scholarships & Study Abroad Opportunities',
+  text: 'Explore 47 Fully Funded International Scholarships & Study Abroad Opportunities',
   linkText: 'Explore Fully Funded',
   linkUrl: '/category/fully-funded',
   bgStyle: 'primary'
@@ -83,20 +83,6 @@ const defaultFilters: FilterState = {
   sortBy: 'newest'
 };
 
-const defaultUser: User = {
-  id: 'usr-admin-1',
-  name: 'Alex Vance',
-  email: 'alex.vance@scholarbridge.org',
-  role: 'admin',
-  avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
-  createdAt: '2026-01-15',
-  country: 'International',
-  targetDegree: 'Master',
-  savedScholarshipIds: ['sch-001', 'sch-002'],
-  recentlyViewedIds: ['sch-001', 'sch-003'],
-  notificationsEnabled: true
-};
-
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
@@ -107,7 +93,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [news, setNews] = useState<NewsArticle[]>([]);
   const [bookmarks, setBookmarks] = useState<string[]>([]);
   const [recentlyViewed, setRecentlyViewed] = useState<string[]>([]);
-  const [currentUser, setCurrentUser] = useState<User | null>(defaultUser);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [announcement, setAnnouncement] = useState<AnnouncementConfig>(defaultAnnouncement);
   const [comments, setComments] = useState<UserComment[]>([]);
   const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
