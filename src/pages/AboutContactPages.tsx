@@ -251,7 +251,7 @@ export const AboutPage: React.FC = () => {
           <Globe2 className="w-6 h-6 text-indigo-600" />
           <h4 className="font-bold text-slate-900 text-sm">Global Coverage</h4>
           <p className="text-xs text-slate-500">
-            Monitoring 500+ verified scholarships across Germany, USA, UK, Canada, Australia, Japan, Korea, and Europe.
+            Monitoring 47 verified scholarships across Germany, USA, UK, Canada, Australia, Japan, Korea, and Europe.
           </p>
         </div>
         <div className="p-6 rounded-3xl bg-white border border-slate-200 space-y-2">
