@@ -54,7 +54,7 @@ export class Database {
   static async writeData(collection: string, data: any): Promise<void> {
     await mongoReady(); if (true) {
       const model = collectionModel(collection);
-      if (Array.isArray(data)) { await model.deleteMany({}); if (data.length) await model.insertMany(data.map(withId), { ordered: false }); }
+      if (Array.isArray(data)) { await model.deleteMany({}); if (data.length) await model.insertMany(data.filter(Boolean).map(withId), { ordered: false }); }
       else await model.updateOne({ _id: 'singleton' }, { $set: { ...data, _id: 'singleton' } }, { upsert: true });
       return;
     }
