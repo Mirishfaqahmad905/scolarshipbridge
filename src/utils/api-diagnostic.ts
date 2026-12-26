@@ -411,7 +411,7 @@ export async function runVercelAdminDiagnosticSuite(customAdminToken?: string): 
   allPassed: boolean;
 }> {
   const envReport = checkVercelEnvResolution();
-  const token = customAdminToken || (typeof window !== 'undefined' ? localStorage.getItem('scholarbridge_admin_token') : null) || 'mock-jwt-token-admin';
+  const token = customAdminToken || (typeof window !== 'undefined' ? localStorage.getItem('scholarbridge_admin_token') : null);
   
   const testEndpoints = [
     { endpoint: '/admin/scholarships', method: 'GET' },

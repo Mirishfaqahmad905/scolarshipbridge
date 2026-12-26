@@ -1,6 +1,6 @@
-import { Scholarship } from '../types'; import { scholarships2027 } from './scholarships2027.js';
+import { Scholarship } from '../../src/types'; import { scholarships2027 } from './scholarships2027.js';
 
-export const mockScholarships: Scholarship[] = [...scholarships2027,
+export const seedScholarships: Scholarship[] = [...scholarships2027,
   {
     id: 'sch-001',
     title: 'DAAD Helmut-Schmidt Programme (Master\'s in Public Policy and Good Governance)',

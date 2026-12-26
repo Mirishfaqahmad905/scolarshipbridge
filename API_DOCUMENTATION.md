@@ -190,7 +190,12 @@
 
 
 ## MongoDB Backend
-Primary database is MongoDB Atlas via Mongoose (`backend/db/mongoose.ts`, models in `backend/models/` for scholarships/admins/bannerUploads plus generic collections). Set `MONGODB_URI` (and optional `MONGODB_DB=scholarshipbridge`) in Vercel env only - never commit it. On first connect empty collections are seeded (47 scholarships incl. 2027 set); `npm run db:seed` runs the same idempotent seed/migration. Until `MONGODB_URI` is supplied the API serves a labelled in-memory fallback; `GET /api/health` reports `database.mode` as `mongodb` or `fallback-memory`. Banner uploads: `GET/POST/DELETE /api/admin/banner-uploads` (admin auth, stored in MongoDB). Backups are MongoDB snapshots, not files.
+Primary database is MongoDB Atlas via Mongoose (`backend/db/mongoose.ts`, models in `backend/models/` for scholarships/admins/bannerUploads plus generic collections). Set `MONGODB_URI` (and optional `MONGODB_DB=scholarshipbridge`) in Vercel env only - never commit it. On first connect empty collections are seeded (47 scholarships incl. 2027 set); `npm run db:seed` runs the same idempotent seed/migration. `MONGODB_URI` is required; there is no in-memory fallback and `GET /api/health` reports `database.mode: mongodb`, `fallback: null`. Banner uploads: `GET/POST/DELETE /api/admin/banner-uploads` (admin auth, stored in MongoDB). Backups are MongoDB snapshots, not files.
+
 
 Production note: the live deployment reads MONGODB_URI from Vercel environment variables and serves data from MongoDB Atlas.
+
+
+## Storage (2026-12-26)
+All application data is stored only in backend MongoDB. There is no frontend, JSON, or in-memory fallback serving: if MongoDB is unavailable the API returns 503. Backend seed files under `backend/seed/` are used only to seed empty MongoDB collections. Every scholarship has a thumbnail/banner document in the MongoDB `banners` collection (SVG + thumbnail SVG), served from MongoDB at `/api/banners/:id.svg`; `GET /api/banners` lists stored banner metadata and count.
 

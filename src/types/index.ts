@@ -261,4 +261,4 @@ export interface NewsletterSubscriptionResponse {
 }
 
 // Banner/poster image fields (canonical: imageUrl; aliases kept in sync by backend/admin).
-export interface Scholarship { imageUrl?: string; bannerImage?: string; featuredImage?: string; bannerSource?: 'generated' | 'upload' | 'url'; }
+export interface Scholarship { imageUrl?: string; bannerImage?: string; featuredImage?: string; bannerSource?: 'mongodb' | 'generated' | 'upload' | 'url'; banner?: string; thumbnail?: string; }

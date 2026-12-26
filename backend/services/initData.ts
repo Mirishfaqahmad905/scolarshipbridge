@@ -1,5 +1,5 @@
 
-import { Database } from './database.js'; import { withBanner } from './banner.js';
+import { Database } from './database.js'; import { withBanner, ensureStoredBanners } from './banner.js';
 import { 
    
   AboutPageData, 
@@ -11,34 +11,36 @@ import {
   AdvertisementRecord,
   CategoryRecord
 } from '../types.js';
-import { mockScholarships } from '../../src/data/mockScholarships.js'; import { scholarships2027 } from '../../src/data/scholarships2027.js';
-import { mockCountries } from '../../src/data/mockCountries.js';
-import { mockUniversities } from '../../src/data/mockUniversities.js';
-import { mockNewsArticles } from '../../src/data/mockNews.js';
+import { seedScholarships } from '../seed/scholarships.js'; import { scholarships2027 } from '../seed/scholarships2027.js';
+import { seedCountries } from '../seed/countries.js';
+import { seedUniversities } from '../seed/universities.js';
+import { seedNewsArticles } from '../seed/news.js';
 
 let initialized=false;
 export async function initializeDatabase(forceSeed: boolean = false): Promise<void> {
   await Database.ensureDirectories();
 
 
-  // 2. Scholarships
-  { const existing:any[] = forceSeed ? [] : await Database.findAll('scholarships'); const seen = new Set(existing.flatMap((x:any)=>[x.id, String(x.title||'').toLowerCase()])); const merged = [...existing.map((x:any)=>withBanner(x)), ...[...mockScholarships, ...scholarships2027].map((x:any)=>withBanner(x)).filter((x:any)=>{const t=String(x.title).toLowerCase(); if(seen.has(x.id)||seen.has(t)) return false; seen.add(x.id); seen.add(t); return true;})]; if (forceSeed || merged.length !== existing.length || JSON.stringify(merged) !== JSON.stringify(existing)) {
-    await Database.writeData('scholarships', merged); }
-  }
+  // 2. Scholarships: backend seed only into an empty MongoDB collection; never merge/overwrite live DB data.
+  { const existing:any[] = await Database.findAll('scholarships');
+    if (forceSeed || existing.length === 0) await Database.writeData('scholarships', seedScholarships.map((x:any)=>withBanner(x)));
+    const all:any[] = await Database.findAll('scholarships'); const normalized = all.map((x:any)=>withBanner(x));
+    if (JSON.stringify(normalized) !== JSON.stringify(all)) await Database.writeData('scholarships', normalized);
+    await ensureStoredBanners(normalized); }
 
   // 3. Universities
   if (forceSeed || (await Database.findAll('universities')).length === 0) {
-    await Database.writeData('universities', mockUniversities);
+    await Database.writeData('universities', seedUniversities);
   }
 
   // 4. Countries
   if (forceSeed || (await Database.findAll('countries')).length === 0) {
-    await Database.writeData('countries', mockCountries);
+    await Database.writeData('countries', seedCountries);
   }
 
   // 5. Posts (News & Guides)
   if (forceSeed || (await Database.findAll('posts')).length === 0) {
-    await Database.writeData('posts', mockNewsArticles);
+    await Database.writeData('posts', seedNewsArticles);
   }
 
   // 6. Categories

@@ -8,7 +8,7 @@ let lastError: string | null = null;
 export const isMongoConfigured = () => Boolean(process.env.MONGODB_URI?.trim());
 
 export async function connectMongo(): Promise<boolean> {
-  if (!isMongoConfigured()) return false;
+  if (!isMongoConfigured()) throw new Error('MONGODB_URI is required: data is stored only in backend MongoDB (no fallback).');
   if (mongoose.connection.readyState === 1) return true;
   if (!connectionPromise) {
     connectionPromise = mongoose.connect(process.env.MONGODB_URI!.trim(), {
@@ -18,22 +18,22 @@ export async function connectMongo(): Promise<boolean> {
     });
   }
   try { await connectionPromise; lastError = null; return true; }
-  catch (e: any) { lastError = e?.message || 'MongoDB connection failed'; connectionPromise = null; console.error('[mongo]', lastError); return false; }
+  catch (e: any) { lastError = e?.message || 'MongoDB connection failed'; connectionPromise = null; console.error('[mongo]', lastError); throw e; }
 }
 
 export async function getDatabaseHealth() {
   const configured = isMongoConfigured();
   let connected = false;
-  if (configured) connected = await connectMongo();
+  if (configured) { try { connected = await connectMongo(); } catch { connected = false; } }
   if (connected) { try { await mongoose.connection.db?.admin().ping(); } catch { connected = false; } }
   return {
     provider: 'mongodb',
     configured,
     connected,
-    mode: connected ? 'mongodb' : 'fallback-memory',
+    mode: 'mongodb', storage: 'backend-mongodb-only',
     state: ['disconnected','connected','connecting','disconnecting'][mongoose.connection.readyState] || 'unknown',
     database: connected ? mongoose.connection.name : null,
-    fallback: connected ? null : (configured ? 'MONGODB_URI set but unreachable; serving seeded in-memory fallback' : 'MONGODB_URI not set; serving seeded in-memory fallback until it is supplied'),
+    fallback: null,
     error: connected ? null : lastError,
   };
 }

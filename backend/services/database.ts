@@ -5,19 +5,18 @@ import { SEED_DEFAULTS } from './seedData.js';
 
 // Primary store: MongoDB via Mongoose (MONGODB_URI). Only until that env var
 // is supplied (or if Atlas is unreachable) a seeded in-memory fallback keeps
-// the site working; /api/health reports mode:'fallback-memory' in that case.
+// the site working; /api/health reports mode:'in-memory fallback' in that case.
 // No JSON files are read or written anywhere in the backend.
 const clone = (v: any) => v === undefined ? v : JSON.parse(JSON.stringify(v));
 const strip = (doc: any) => { if (!doc) return doc; const { _id, __v, ...rest } = doc; return rest; };
 const withId = (item: any) => { const id = String(item?.id || crypto.randomUUID()); return { ...item, id, _id: id }; };
 const SINGLETONS = new Set(['settings','seo','homepage','about','contact']);
-let memory: Record<string, any> = clone(SEED_DEFAULTS);
 let seeded: Promise<void> | null = null;
 
 async function mongoReady(): Promise<boolean> {
-  if (!(await connectMongo())) return false;
+  if (!(await connectMongo())) throw new Error('MongoDB unavailable: no fallback is served.');
   if (!seeded) seeded = seedMongo().catch(e => { seeded = null; throw e; });
-  try { await seeded; return true; } catch (e) { console.error('[mongo seed]', e); return false; }
+  try { await seeded; return true; } catch (e) { throw e; }
 }
 async function seedMongo() {
   for (const [name, value] of Object.entries(SEED_DEFAULTS)) {
@@ -39,7 +38,7 @@ export { getDatabaseHealth };
 export class Database {
   static async ensureDirectories(): Promise<void> { await mongoReady(); } // legacy no-op name
   static async readData<T = any>(collection: string, defaultValue?: T): Promise<T> {
-    if (await mongoReady()) {
+    await mongoReady(); if (true) {
       const model = collectionModel(collection);
       if (SINGLETONS.has(collection) || (defaultValue && !Array.isArray(defaultValue))) {
         const doc = await model.findById('singleton').lean();
@@ -50,49 +49,43 @@ export class Database {
       const docs = await model.find({}).lean();
       return docs.map(strip) as T;
     }
-    return clone(memory[collection] ?? defaultValue ?? []) as T;
+    throw new Error('MongoDB unavailable: no in-memory/frontend fallback is served.');
   }
   static async writeData(collection: string, data: any): Promise<void> {
-    if (await mongoReady()) {
+    await mongoReady(); if (true) {
       const model = collectionModel(collection);
       if (Array.isArray(data)) { await model.deleteMany({}); if (data.length) await model.insertMany(data.map(withId), { ordered: false }); }
       else await model.updateOne({ _id: 'singleton' }, { $set: { ...data, _id: 'singleton' } }, { upsert: true });
       return;
     }
-    memory[collection] = clone(data);
+    throw new Error('MongoDB unavailable: no in-memory/frontend fallback is served.');
   }
   static async findAll<T = any>(collection: string): Promise<T[]> {
     const data = await this.readData<any>(collection, []);
     return (Array.isArray(data) ? data : [data]) as T[];
   }
   static async findById<T = any>(collection: string, id: string): Promise<T | null> {
-    if (await mongoReady()) { const doc = await collectionModel(collection).findOne({ $or: [{ _id: String(id) }, { id: String(id) }] }).lean(); return doc ? strip(doc) as T : null; }
-    const list = Array.isArray(memory[collection]) ? memory[collection] : [];
-    return clone(list.find((x: any) => String(x.id) === String(id)) ?? null);
+    await mongoReady(); if (true) { const doc = await collectionModel(collection).findOne({ $or: [{ _id: String(id) }, { id: String(id) }] }).lean(); if (doc && collection === 'scholarships') { const { ensureStoredBanners } = await import('./banner.js'); await ensureStoredBanners([strip(doc)]); } return doc ? strip(doc) as T : null; }
+    throw new Error('MongoDB unavailable: no in-memory/frontend fallback is served.');
   }
   static async create<T = any>(collection: string, item: any): Promise<T> {
     const now = new Date().toISOString();
     const record = { ...item, id: String(item?.id || crypto.randomUUID()), createdAt: item?.createdAt || now, updatedAt: item?.updatedAt || now };
-    if (await mongoReady()) { const doc = await collectionModel(collection).create(withId(record)); return strip(doc.toObject()) as T; }
-    if (!Array.isArray(memory[collection])) memory[collection] = [];
-    memory[collection].push(clone(record)); return clone(record) as T;
+    await mongoReady(); if (true) { const doc = await collectionModel(collection).create(withId(record)); const out:any=strip(doc.toObject()); if (collection === 'scholarships') { const { ensureStoredBanners } = await import('./banner.js'); await ensureStoredBanners([out]); } return out as T; }
+    throw new Error('MongoDB unavailable: no in-memory/frontend fallback is served.');
   }
   static async update<T = any>(collection: string, id: string, updates: any): Promise<T | null> {
     const patch = { ...updates, id: String(id), updatedAt: new Date().toISOString() };
     delete patch._id;
-    if (await mongoReady()) {
+    await mongoReady(); if (true) {
       const doc = await collectionModel(collection).findOneAndUpdate({ $or: [{ _id: String(id) }, { id: String(id) }] }, { $set: patch }, { new: true }).lean();
-      return doc ? strip(doc) as T : null;
+      if (doc && collection === 'scholarships') { const { ensureStoredBanners } = await import('./banner.js'); await ensureStoredBanners([strip(doc)]); } return doc ? strip(doc) as T : null;
     }
-    const list = Array.isArray(memory[collection]) ? memory[collection] : [];
-    const i = list.findIndex((x: any) => String(x.id) === String(id));
-    if (i < 0) return null;
-    list[i] = { ...list[i], ...patch }; return clone(list[i]) as T;
+    throw new Error('MongoDB unavailable: no in-memory/frontend fallback is served.');
+    throw new Error('MongoDB unavailable: no in-memory/frontend fallback is served.');
   }
   static async remove(collection: string, id: string): Promise<boolean> {
-    if (await mongoReady()) { const r = await collectionModel(collection).deleteOne({ $or: [{ _id: String(id) }, { id: String(id) }] }); return r.deletedCount > 0; }
-    const list = Array.isArray(memory[collection]) ? memory[collection] : [];
-    const next = list.filter((x: any) => String(x.id) !== String(id));
-    memory[collection] = next; return next.length !== list.length;
+    await mongoReady(); if (true) { const r = await collectionModel(collection).deleteOne({ $or: [{ _id: String(id) }, { id: String(id) }] }); if (r.deletedCount > 0 && collection === 'scholarships') await Database.remove('banners', id).catch(() => false); return r.deletedCount > 0; }
+    throw new Error('MongoDB unavailable: no in-memory/frontend fallback is served.');
   }
 }

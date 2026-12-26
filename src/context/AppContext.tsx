@@ -13,9 +13,6 @@ import {
   FilterState 
 } from '../types';
 import { scholarshipApi } from '../services/api';
-import { mockCountries } from '../data/mockCountries';
-import { mockUniversities } from '../data/mockUniversities';
-import { mockNewsArticles } from '../data/mockNews';
 
 interface AppContextType {
   scholarships: Scholarship[];
@@ -105,9 +102,9 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [scholarships, setScholarships] = useState<Scholarship[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const [countries] = useState<CountryInfo[]>(mockCountries);
-  const [universities] = useState<UniversityInfo[]>(mockUniversities);
-  const [news] = useState<NewsArticle[]>(mockNewsArticles);
+  const [countries, setCountries] = useState<CountryInfo[]>([]);
+  const [universities, setUniversities] = useState<UniversityInfo[]>([]);
+  const [news, setNews] = useState<NewsArticle[]>([]);
   const [bookmarks, setBookmarks] = useState<string[]>([]);
   const [recentlyViewed, setRecentlyViewed] = useState<string[]>([]);
   const [currentUser, setCurrentUser] = useState<User | null>(defaultUser);
@@ -135,6 +132,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   // Initialize data on mount
   useEffect(() => {
     // Load scholarships
+    scholarshipApi.getCountries().then(setCountries).catch(() => setCountries([]));
+    scholarshipApi.getUniversities().then(setUniversities).catch(() => setUniversities([]));
+    scholarshipApi.getNews().then(setNews).catch(() => setNews([]));
     scholarshipApi.getAll().then(data => {
       setScholarships(data);
       setLoading(false);

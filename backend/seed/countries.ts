@@ -1,6 +1,6 @@
-import { CountryInfo } from '../types';
+import { CountryInfo } from '../../src/types';
 
-export const mockCountries: CountryInfo[] = [
+export const seedCountries: CountryInfo[] = [
   {
     slug: 'germany',
     name: 'Germany',

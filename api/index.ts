@@ -11,7 +11,7 @@ import { errorHandler } from '../backend/middleware/errorHandler.js';
 
 const app = express();
 
-// Initialize MongoDB safely in memory & disk
+// Initialize backend MongoDB only (no in-memory/JSON/frontend fallback).
 initializeDatabase().catch((err) => {
   console.warn('[Vercel Serverless] JSON DB initialization notice:', err);
 });
@@ -47,4 +47,4 @@ app.use('/', publicRouter);
 // Central Error Handler
 app.use(errorHandler);
 
-export default async function handler(req: any, res: any) { await initializeDatabase().catch(() => {}); return (app as any)(req, res); }
+export default async function handler(req: any, res: any) { try { await initializeDatabase(); } catch (e:any) { res.status(503).json({ success:false, error:'Backend MongoDB unavailable; no fallback data is served.', detail:e?.message||String(e) }); return; } return (app as any)(req, res); }

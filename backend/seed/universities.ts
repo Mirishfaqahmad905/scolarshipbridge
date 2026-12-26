@@ -1,6 +1,6 @@
-import { UniversityInfo } from '../types';
+import { UniversityInfo } from '../../src/types';
 
-export const mockUniversities: UniversityInfo[] = [
+export const seedUniversities: UniversityInfo[] = [
   {
     slug: 'university-of-oxford',
     name: 'University of Oxford',

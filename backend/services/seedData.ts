@@ -1,7 +1,7 @@
-import { mockScholarships } from '../../src/data/mockScholarships.js';
-import { mockCountries } from '../../src/data/mockCountries.js';
-import { mockUniversities } from '../../src/data/mockUniversities.js';
-import { mockNewsArticles } from '../../src/data/mockNews.js';
+import { seedScholarships } from '../seed/scholarships.js';
+import { seedCountries } from '../seed/countries.js';
+import { seedUniversities } from '../seed/universities.js';
+import { seedNewsArticles } from '../seed/news.js';
 
 
 
@@ -171,8 +171,8 @@ const DEFAULT_SUBSCRIBERS = [
 // Seed defaults migrated from the former JSON-file database: used to seed MongoDB
 // on first connect and as labelled in-memory fallback until MONGODB_URI is set.
 export const SEED_DEFAULTS: Record<string, any> = {
-  scholarships: [...mockScholarships], countries: [...mockCountries],
-  universities: [...mockUniversities], posts: [...mockNewsArticles],
+  scholarships: [...seedScholarships], countries: [...seedCountries],
+  universities: [...seedUniversities], posts: [...seedNewsArticles],
   categories: [...DEFAULT_CATEGORIES], admins: [], settings: { ...DEFAULT_SETTINGS },
   seo: { ...DEFAULT_SEO }, about: { ...DEFAULT_ABOUT },
   contact: { ...DEFAULT_CONTACT }, advertisements: [...DEFAULT_ADS],

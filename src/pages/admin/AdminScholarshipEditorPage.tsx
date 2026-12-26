@@ -154,7 +154,7 @@ export const AdminScholarshipEditorPage: React.FC = () => {
     try {
       setIsSaving(true);
       const payload = {
-        ...formData, image: formData.featuredImage || formData.imageUrl || formData.bannerImage || formData.image || '', imageUrl: formData.featuredImage || formData.imageUrl || formData.bannerImage || formData.image || '', bannerImage: formData.featuredImage || formData.imageUrl || formData.bannerImage || formData.image || '', featuredImage: formData.featuredImage || formData.imageUrl || formData.bannerImage || formData.image || '', bannerSource: formData.bannerSource || 'generated',
+        ...formData, image: formData.featuredImage || formData.imageUrl || formData.bannerImage || formData.image || '', imageUrl: formData.featuredImage || formData.imageUrl || formData.bannerImage || formData.image || '', bannerImage: formData.featuredImage || formData.imageUrl || formData.bannerImage || formData.image || '', featuredImage: formData.featuredImage || formData.imageUrl || formData.bannerImage || formData.image || '', bannerSource: formData.bannerSource || 'mongodb',
         id: isEditing ? id : `sch-${Date.now()}`,
         isNew: !isEditing
       };
@@ -615,7 +615,7 @@ export const AdminScholarshipEditorPage: React.FC = () => {
                 <input
                   type="text"
                   value={formData.featuredImage || ''}
-                  onChange={(e) => setFormData({ ...formData, featuredImage: e.target.value, imageUrl: e.target.value, bannerImage: e.target.value, image: e.target.value, bannerSource: e.target.value ? 'url' : 'generated' })}
+                  onChange={(e) => setFormData({ ...formData, featuredImage: e.target.value, imageUrl: e.target.value, bannerImage: e.target.value, image: e.target.value, bannerSource: e.target.value ? 'url' : 'mongodb' })}
                   placeholder="https://images.unsplash.com/..."
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-700 outline-none"
                 />

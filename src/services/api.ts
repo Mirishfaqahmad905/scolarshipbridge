@@ -9,10 +9,6 @@ import {
   Subscriber, 
   User 
 } from '../types';
-import { mockScholarships } from '../data/mockScholarships';
-import { mockCountries } from '../data/mockCountries';
-import { mockUniversities } from '../data/mockUniversities';
-import { mockNewsArticles } from '../data/mockNews';
 import { 
   checkVercelEnvResolution, 
   wrapAxiosAdminCall, 
@@ -117,10 +113,10 @@ export const scholarshipApi = {
       if (response.data && response.data.success && Array.isArray(response.data.data)) {
         return response.data.data;
       }
-      return mockScholarships;
+      return [];
     } catch (err) {
       console.warn('[API] Could not reach backend /api/scholarships, fallback to dataset:', err);
-      return mockScholarships;
+      return [];
     }
   },
 
@@ -238,9 +234,9 @@ export const scholarshipApi = {
       if (response.data && response.data.success && Array.isArray(response.data.data)) {
         return response.data.data;
       }
-      return mockCountries;
+      return [];
     } catch {
-      return mockCountries;
+      return [];
     }
   },
 
@@ -258,9 +254,9 @@ export const scholarshipApi = {
       if (response.data && response.data.success && Array.isArray(response.data.data)) {
         return response.data.data;
       }
-      return mockUniversities;
+      return [];
     } catch {
-      return mockUniversities;
+      return [];
     }
   },
 
@@ -278,9 +274,9 @@ export const scholarshipApi = {
       if (response.data && response.data.success && Array.isArray(response.data.data)) {
         return response.data.data;
       }
-      return mockNewsArticles;
+      return [];
     } catch {
-      return mockNewsArticles;
+      return [];
     }
   },
 
@@ -476,7 +472,7 @@ export const scholarshipApi = {
         const response = await apiClient.get('/admin/scholarships', { params });
         return response.data;
       } catch {
-        return { success: true, data: mockScholarships, total: mockScholarships.length };
+        return { success: false, data: [], total: 0 };
       }
     },
     getScholarship: async (id: string) => {
@@ -484,7 +480,7 @@ export const scholarshipApi = {
         const response = await apiClient.get(`/admin/scholarships/${id}`);
         return response.data.data;
       } catch {
-        return mockScholarships.find((s) => s.id === id || s.slug === id) || null;
+        return [];
       }
     },
     saveScholarship: async (data: any) => {
@@ -521,18 +517,18 @@ export const scholarshipApi = {
     getPosts: async () => {
       try {
         const response = await apiClient.get('/admin/posts');
-        return response.data.data || mockNewsArticles;
+        return response.data.data || [];
       } catch {
-        return mockNewsArticles;
+        return [];
       }
     },
     getPost: async (id: string) => {
       try {
         const list = await apiClient.get('/admin/posts');
         const found = (list.data.data || []).find((p: any) => p.id === id || p.slug === id);
-        return found || mockNewsArticles.find((p) => p.id === id || p.slug === id) || null;
+        return found || null;
       } catch {
-        return mockNewsArticles.find((p) => p.id === id || p.slug === id) || null;
+        return [];
       }
     },
     savePost: async (data: any) => {
@@ -552,10 +548,10 @@ export const scholarshipApi = {
     // Universities CRUD
     getUniversities: async () => {
       try {
-        const response = await apiClient.get('/admin/universities');
-        return response.data.data || mockUniversities;
+        const response = await apiClient.get('/universities');
+        return response.data.data || [];
       } catch {
-        return mockUniversities;
+        return [];
       }
     },
     saveUniversity: async (data: any) => {
@@ -575,10 +571,10 @@ export const scholarshipApi = {
     // Countries CRUD
     getCountries: async () => {
       try {
-        const response = await apiClient.get('/admin/countries');
-        return response.data.data || mockCountries;
+        const response = await apiClient.get('/countries');
+        return response.data.data || [];
       } catch {
-        return mockCountries;
+        return [];
       }
     },
     saveCountry: async (data: any) => {

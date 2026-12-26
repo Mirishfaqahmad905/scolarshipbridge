@@ -1,6 +1,6 @@
-import { NewsArticle } from '../types';
+import { NewsArticle } from '../../src/types';
 
-export const mockNewsArticles: NewsArticle[] = [
+export const seedNewsArticles: NewsArticle[] = [
   {
     id: 'news-001',
     title: 'How to Write a Winning Statement of Purpose (SOP) for Fully Funded Scholarships',
