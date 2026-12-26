@@ -1,11 +1,11 @@
 export type FundingType = 'Fully Funded' | 'Partial Funding' | 'Tuition Waiver' | 'Stipend Only' | 'Self Funded';
 
-export type DegreeLevel = 'Bachelor' | 'Undergraduate' | 'Master' | 'PhD' | 'Postdoctoral' | 'Diploma' | 'Fellowship' | 'Non-Degree' | 'Internship' | 'Research' | 'Summer School' | 'Online Course';
+export type DegreeLevel = 'Bachelor' | 'Undergraduate' | 'Master' | 'PhD' | 'Postdoctoral' | 'Diploma' | 'Fellowship' | 'Non-Degree' | 'Internship' | 'Research' | 'Summer School' | 'Online Course' | 'Postdoc' | 'Training' | 'Seminar' | 'Certificate';
 
 export type OpportunityCategory = 
   | 'scholarships' 
   | 'fellowships' 
-  | 'internships' 
+  | 'internships' | 'phd' | 'seminars' 
   | 'research' 
   | 'exchange-programs' 
   | 'summer-schools' 
@@ -40,7 +40,7 @@ export interface Scholarship {
   degreeLevels: DegreeLevel[];
   fields: string[];
   category: OpportunityCategory;
-  type: 'Government' | 'University' | 'Private Foundation' | 'Corporate' | 'International Organization';
+  type: 'Government' | 'University' | 'Private Foundation' | 'Foundation' | 'Research Institute' | 'Corporate' | 'International Organization';
   fundingType: FundingType;
   fundingAmount?: string;
   tuitionCoverage: string; // e.g. "100% Full Tuition Waiver"

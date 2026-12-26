@@ -12,10 +12,13 @@ export const OpportunitiesPage: React.FC = () => {
 
   const categories: { id: string; label: string; icon: string }[] = [
     { id: 'all', label: 'All Opportunities', icon: '🌐' },
-    { id: 'fellowships', label: 'Research Fellowships', icon: '🔬' },
+    { id: 'scholarships', label: 'Scholarships', icon: '🎓' },
+    { id: 'phd', label: 'PhD & Doctoral', icon: '🔬' },
+    { id: 'research', label: 'Research Grants', icon: '🧪' },
+    { id: 'fellowships', label: 'Research Fellowships', icon: '🏛️' },
     { id: 'internships', label: 'Paid Internships', icon: '💼' },
-    { id: 'exchange-programs', label: 'Exchange Programs', icon: '✈️' },
-    { id: 'summer-schools', label: 'Summer Schools', icon: '☀️' },
+    { id: 'seminars', label: 'Seminars & Schools', icon: '🎤' },
+    { id: 'study-abroad', label: 'Study Abroad', icon: '✈️' },
   ];
 
   const filteredOpportunities = scholarships.filter(s => {
@@ -56,7 +59,7 @@ export const OpportunitiesPage: React.FC = () => {
             }`}
           >
             <span>{cat.icon}</span>
-            <span>{cat.label}</span>
+            <span>{cat.label} ({cat.id === 'all' ? scholarships.length : scholarships.filter((x:any)=>x.category===cat.id).length}) ({cat.id === 'all' ? scholarships.length : scholarships.filter((x:any)=>x.category===cat.id).length})</span>
           </button>
         ))}
       </div>

@@ -95,7 +95,7 @@ adminCrudRouter.get('/dashboard', async (req: AuthRequest, res: Response) => {
           publishedPosts,
           draftPosts,
 
-          totalUniversities: universities.length,
+          totalUniversities: universities.length, totalThumbnails: (await Database.findAll('banners').catch(()=>[])).length, fullyFunded: scholarships.filter((x:any)=>x.isFullyFunded||x.fundingType==='Fully Funded').length, openOpportunities: scholarships.filter((x:any)=>!x.deadline||new Date(x.deadline).getTime()>=Date.now()).length, categoryBreakdown: scholarships.reduce((a:any,x:any)=>{a[x.category||'scholarships']=(a[x.category||'scholarships']||0)+1;return a;},{}), fullyFundedCount: scholarships.filter((x:any)=>x.isFullyFunded||x.fundingType==='Fully Funded').length, openCount: scholarships.filter((x:any)=>!x.deadline||new Date(x.deadline).getTime()>=Date.now()).length, thumbnailCount: (await Database.findAll('banners').catch(()=>[])).length, byCategory: scholarships.reduce((a:any,x:any)=>{a[x.category||'scholarships']=(a[x.category||'scholarships']||0)+1;return a;},{}),
           totalCountries: countries.length,
           totalCategories: categories.length,
 

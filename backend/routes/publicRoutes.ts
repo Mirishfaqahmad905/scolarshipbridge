@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { Database } from '../services/database.js'; import { withBanner, scholarshipBannerSvg, getStoredBanner, ensureStoredBanners } from '../services/banner.js';
+import { Database } from '../services/database.js'; import { withBanner, scholarshipBannerSvg, getStoredBanner, ensureStoredBanners, ensureStoredThumbnail, thumbnailSvg } from '../services/banner.js';
 import { 
   ScholarshipRecord, 
   PostRecord, 
@@ -562,3 +562,34 @@ publicRouter.get('/media/:id', async (req: Request, res: Response) => {
 // Unique poster/banner per scholarship, stored in MongoDB banners collection and served from there.
 publicRouter.get('/banners', async (_req: Request, res: Response) => { try { const banners:any[] = await Database.findAll('banners'); res.json({ success:true, storage:'backend-mongodb-only', total:banners.length, data:banners.map((b:any)=>({id:b.id,scholarshipId:b.scholarshipId,title:b.title,banner:b.banner,thumbnail:b.thumbnail,mimeType:b.mimeType,source:b.source||'mongodb',hasSvg:!!b.svg,hasThumbnailSvg:!!b.thumbnailSvg,updatedAt:b.updatedAt})) }); } catch { res.status(500).json({success:false}); } });
 publicRouter.get('/banners/:file', async (req: Request, res: Response) => { try { const id = decodeURIComponent(String(req.params.file || '')).replace(/\.svg$/i, ''); let stored:any = await getStoredBanner(id); if (!stored) { const list:any[] = await Database.findAll('scholarships'); const record = list.find((s:any)=>String(s.id)===id || String(s.slug||'')===id); if (!record) return res.status(404).send('banner not found'); stored = (await ensureStoredBanners([record]))[0]; } res.setHeader('Content-Type','image/svg+xml; charset=utf-8'); res.setHeader('Cache-Control','public, max-age=86400'); res.setHeader('X-Banner-Source','mongodb'); res.send(stored.svg); } catch { res.status(500).send('banner error'); } });
+
+// Generic thumbnails stored in MongoDB (universities, countries, categories, opportunities)
+publicRouter.get('/thumbnails/:kind/:file', async (req: Request, res: Response) => { try {
+  const kind = String(req.params.kind || '').toLowerCase();
+  const slug = decodeURIComponent(String(req.params.file || '')).replace(/\.svg$/i, '');
+  const collections: Record<string,string> = { university:'universities', country:'countries', category:'categories', scholarship:'scholarships' };
+  const coll = collections[kind]; if (!coll) return res.status(404).send('unknown thumbnail kind');
+  const list:any[] = await Database.findAll(coll).catch(()=>[]);
+  const rec = list.find((x:any)=>String(x.slug||x.id)===slug);
+  const title = rec?.name || rec?.title || slug.replace(/-/g,' ');
+  const subtitle = rec?.country || rec?.city || rec?.region || kind;
+  const svg = await ensureStoredThumbnail(kind, slug, title, subtitle);
+  res.setHeader('Content-Type','image/svg+xml; charset=utf-8');
+  res.setHeader('Cache-Control','public, max-age=86400');
+  res.setHeader('X-Thumbnail-Source','mongodb');
+  res.send(svg);
+} catch { res.status(500).send('thumbnail error'); } });
+
+// Public dashboard counts (verified against MongoDB collections)
+publicRouter.get('/stats', async (_req: Request, res: Response) => { try {
+  const [scholarships, universities, countries, categories, banners]:any[][] = await Promise.all([
+    Database.findAll('scholarships'), Database.findAll('universities'), Database.findAll('countries'), Database.findAll('categories'), Database.findAll('banners').catch(()=>[])]);
+  const byCategory: Record<string,number> = {};
+  for (const x of scholarships) byCategory[x.category||'scholarships'] = (byCategory[x.category||'scholarships']||0)+1;
+  const now = Date.now();
+  res.json({ totalOpportunities: scholarships.length, totalScholarships: byCategory['scholarships']||0,
+    byCategory, fullyFunded: scholarships.filter((x:any)=>x.isFullyFunded||x.fundingType==='Fully Funded').length,
+    openOpportunities: scholarships.filter((x:any)=>!x.deadline || new Date(x.deadline).getTime()>=now).length,
+    totalUniversities: universities.length, totalCountries: countries.length, totalCategories: categories.length,
+    totalThumbnails: banners.length, countriesCovered: new Set(scholarships.map((x:any)=>x.country).filter(Boolean)).size });
+} catch (e:any) { res.status(500).json({ error: e?.message || 'stats error' }); } });

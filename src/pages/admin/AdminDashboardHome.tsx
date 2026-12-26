@@ -284,7 +284,8 @@ export const AdminDashboardHome: React.FC = () => {
             </div>
 
             <div className="space-y-3 pt-2">
-              {stats?.degreeBreakdown ? (
+              {stats?.categoryBreakdown ? (<div className="mb-6"><h3 className="text-sm font-bold text-slate-800 mb-3">Opportunities by Category (open: {stats.openCount ?? '-'} · fully funded: {stats.fullyFundedCount ?? '-'} · thumbnails: {stats.thumbnailCount ?? '-'})</h3><div className="flex flex-wrap gap-2">{Object.entries(stats.categoryBreakdown).map(([cat,count]:any)=>(<span key={cat} className="px-3 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold capitalize">{cat.replace(/-/g,' ')}: {count}</span>))}</div></div>) : null}
+        {stats?.degreeBreakdown ? (
                 Object.entries(stats.degreeBreakdown).map(([degree, count]: any) => {
                   const total = stats.counts.scholarships || 1;
                   const pct = Math.round((count / total) * 100);

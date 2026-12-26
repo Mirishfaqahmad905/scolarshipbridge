@@ -29,9 +29,7 @@ export async function initializeDatabase(forceSeed: boolean = false): Promise<vo
     await ensureStoredBanners(normalized); }
 
   // 3. Universities
-  if (forceSeed || (await Database.findAll('universities')).length === 0) {
-    await Database.writeData('universities', seedUniversities);
-  }
+  { const existingU:any[] = await Database.findAll('universities'); const slugs=new Set(existingU.map((u:any)=>u.slug)); const missingU=seedUniversities.filter((u:any)=>!slugs.has(u.slug)); const withThumbs=existingU.map((u:any)=>({...u,bannerImage:u.bannerImage?.startsWith('/api/')?u.bannerImage:'/api/thumbnails/university/'+u.slug+'.svg',logo:u.logo?.startsWith('/api/')?u.logo:'/api/thumbnails/university/'+u.slug+'.svg'})); if (forceSeed) await Database.writeData('universities', seedUniversities); else if (missingU.length||existingU.length===0){await Database.writeData('universities',[...withThumbs,...missingU]); console.log('[Init] Merged '+missingU.length+' new universities into MongoDB');} }
 
   // 4. Countries
   if (forceSeed || (await Database.findAll('countries')).length === 0) {
@@ -44,7 +42,7 @@ export async function initializeDatabase(forceSeed: boolean = false): Promise<vo
   }
 
   // 6. Categories
-  if (forceSeed || (await Database.findAll<CategoryRecord>('categories')).length === 0) {
+  const existingCategories = await Database.findAll<CategoryRecord>('categories'); if (forceSeed || existingCategories.length === 0 || !existingCategories.some((c:any)=>c.slug==='phd')) {
     const defaultCategories: CategoryRecord[] = [
       {
         id: 'cat-1',
@@ -98,8 +96,41 @@ export async function initializeDatabase(forceSeed: boolean = false): Promise<vo
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
       }
+    ,{
+      id: 'cat-phd', name: 'PhD & Doctoral Programmes', slug: 'phd',
+      description: 'Funded PhD positions, doctoral networks and graduate schools worldwide.',
+      icon: 'GraduationCap', position: 5, status: 'active',
+      seoTitle: 'Funded PhD Programmes Worldwide', seoDescription: 'Find funded PhD and doctoral programmes with stipends and tuition support.',
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+    },{
+      id: 'cat-seminars', name: 'Seminars, Schools & Workshops', slug: 'seminars',
+      description: 'Research schools, seminars, workshops and forums for students and researchers.',
+      icon: 'Presentation', position: 6, status: 'active',
+      seoTitle: 'Research Seminars, Schools and Workshops', seoDescription: 'Apply to funded research schools, seminars and workshops worldwide.',
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+    },{
+      id: 'cat-internships', name: 'Internships', slug: 'internships',
+      description: 'Paid and funded internships at international organisations, labs and companies.',
+      icon: 'Briefcase', position: 7, status: 'active',
+      seoTitle: 'International Internships for Students', seoDescription: 'Find funded internships at CERN, the UN, World Bank and research institutes.',
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+    },{
+      id: 'cat-research', name: 'Research Grants', slug: 'research',
+      description: 'Research grants and postdoctoral research funding worldwide.',
+      icon: 'FlaskConical', position: 8, status: 'active',
+      seoTitle: 'Research Grants and Funding', seoDescription: 'Explore research grants for early-career and established researchers.',
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+    },{
+      id: 'cat-fellowships', name: 'Fellowships', slug: 'fellowships',
+      description: 'Residential and research fellowships at leading institutes worldwide.',
+      icon: 'Award', position: 9, status: 'active',
+      seoTitle: 'International Research Fellowships', seoDescription: 'Apply to prestigious residential and research fellowships worldwide.',
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+    }
     ];
-    await Database.writeData('categories', defaultCategories);
+    const existingCatSlugs = new Set(existingCategories.map((c: any) => c.slug));
+    const missingCats = defaultCategories.filter((c: any) => !existingCatSlugs.has(c.slug));
+    await Database.writeData('categories', forceSeed ? defaultCategories : [...existingCategories, ...missingCats]);
   }
 
   // 7. About Page Data
