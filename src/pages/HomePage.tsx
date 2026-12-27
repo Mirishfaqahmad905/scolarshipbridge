@@ -234,7 +234,7 @@ export const HomePage: React.FC = () => {
                 Latest Listings in Directory
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                Updated daily with official application portals, deadlines, and stipend terms.
+                Curated listings with official application portals, deadlines, and stipend terms — confirm on the official source.
               </p>
             </div>
 
@@ -302,7 +302,7 @@ export const HomePage: React.FC = () => {
               <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
                 <ShieldCheck className="w-5 h-5" />
               </div>
-              <h3 className="font-bold text-base text-white">100% Direct Official Portals</h3>
+              <h3 className="font-bold text-base text-white">Direct Official Portals</h3>
               <p className="text-xs text-slate-300 leading-relaxed">
                 We always link directly to host universities, embassy portals, and government ministries.
               </p>
@@ -322,7 +322,7 @@ export const HomePage: React.FC = () => {
               <div className="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center">
                 <CheckCircle2 className="w-5 h-5" />
               </div>
-              <h3 className="font-bold text-base text-white">Verified English Waivers</h3>
+              <h3 className="font-bold text-base text-white">English-Waiver Options</h3>
               <p className="text-xs text-slate-300 leading-relaxed">
                 Curated catalogs of scholarships that accept Medium of Instruction (MOI) certificates.
               </p>
