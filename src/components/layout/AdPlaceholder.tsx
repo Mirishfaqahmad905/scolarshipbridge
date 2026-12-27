@@ -18,12 +18,12 @@ export const AdPlaceholder: React.FC<AdPlaceholderProps> = ({ slot = 'sidebar', 
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs uppercase tracking-wider font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20">
-                Official Guide
+                Editorial Guide
               </span>
               <h3 className="text-sm sm:text-base font-bold text-white">Study Abroad Roadmap 2026/2027</h3>
             </div>
             <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
-              Download our verified checklist: SOP templates, university fee waivers, and blocked account guides.
+              Read our practical checklist: SOP templates, university fee waivers, and blocked account guides.
             </p>
           </div>
         </div>
