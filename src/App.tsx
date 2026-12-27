@@ -25,7 +25,7 @@ import { BookmarksPage } from './pages/BookmarksPage';
 import { CalendarPage } from './pages/CalendarPage';
 import { OpportunitiesPage } from './pages/OpportunitiesPage';
 import { UserProfilePage } from './pages/UserProfilePage';
-import { ServicesPage } from './pages/ServicesPage';
+import { ServicesPage } from './pages/ServicesPage';import { EditorialGuidesPage, EditorialGuidePage } from './pages/EditorialGuides';
 import { AboutPage, ContactPage, PrivacyPolicyPage, TermsPage, DisclaimerPage, EditorialPolicyPage } from './pages/AboutContactPages';
 
 // Scroll to top component on route changes
@@ -85,7 +85,7 @@ const MainLayout: React.FC = () => {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
-          <Route path="/terms" element={<TermsPage />} />            <Route path="/disclaimer" element={<DisclaimerPage />} />            <Route path="/editorial-policy" element={<EditorialPolicyPage />} />
+          <Route path="/terms" element={<TermsPage />} />            <Route path="/disclaimer" element={<DisclaimerPage />} />            <Route path="/editorial-policy" element={<EditorialPolicyPage />} />            <Route path="/editorial-guides" element={<EditorialGuidesPage />} />            <Route path="/editorial-guides/:slug" element={<EditorialGuidePage />} />
           <Route path="/disclaimer" element={<AboutPage />} />
           
           {/* Fallback route */}
