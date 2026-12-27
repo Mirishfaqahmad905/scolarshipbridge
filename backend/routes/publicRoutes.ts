@@ -40,7 +40,7 @@ publicRouter.get('/scholarships', async (req: Request, res: Response) => {
     const ielts = (req.query.ielts || 'all') as string;
     const fee = (req.query.fee || 'all') as string;
     const deadlineStatus = (req.query.deadlineStatus || 'all') as string;
-    const sortBy = (req.query.sortBy || 'newest') as string;
+    const sortBy = (req.query.sortBy || 'deadline') as string;
     const status = (req.query.status || 'published') as string;
 
     const page = Math.max(1, parseInt((req.query.page as string) || '1', 10) || 1);
