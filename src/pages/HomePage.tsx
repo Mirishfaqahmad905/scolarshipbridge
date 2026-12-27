@@ -35,7 +35,7 @@ export const HomePage: React.FC = () => {
   };
 
   // Filter scholarships for the homepage tabs
-  const filteredTabScholarships = scholarships.filter(s => {
+  const today = new Date(); today.setHours(0,0,0,0); const openScholarships = scholarships.filter(s => { const d = s.deadline ? new Date(s.deadline) : null; return !d || isNaN(d.getTime()) || d >= today; }); const filteredTabScholarships = openScholarships.filter(s => {
     if (selectedTab === 'fully-funded') return s.fundingType === 'Fully Funded';
     if (selectedTab === 'master') return s.degreeLevels.includes('Master');
     if (selectedTab === 'phd') return s.degreeLevels.includes('PhD') || s.degreeLevels.includes('Research');
@@ -43,7 +43,7 @@ export const HomePage: React.FC = () => {
     return true;
   }).slice(0, 6);
 
-  const featuredScholarships = scholarships.filter(s => s.featured).slice(0, 3);
+  const featuredScholarships = openScholarships.filter(s => s.featured).slice(0, 3);
   const latestNews = news.slice(0, 3);
 
   return (
@@ -123,7 +123,7 @@ export const HomePage: React.FC = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-10 border-t border-indigo-900/60 max-w-4xl mx-auto">
             <div className="p-3 text-center">
               <span className="block text-2xl sm:text-3xl font-black text-white">{scholarships.length || 47}</span>
-              <span className="text-xs text-indigo-200">Verified Opportunities</span>
+              <span className="text-xs text-indigo-200">Listings in Directory</span>
             </div>
             <div className="p-3 text-center">
               <span className="block text-2xl sm:text-3xl font-black text-amber-300">{countries.length}</span>
@@ -231,7 +231,7 @@ export const HomePage: React.FC = () => {
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-200">
             <div>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Latest Verified Opportunities
+                Latest Listings in Directory
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 mt-1">
                 Updated daily with official application portals, deadlines, and stipend terms.
@@ -287,7 +287,7 @@ export const HomePage: React.FC = () => {
         <div className="bg-gradient-to-r from-indigo-900 via-slate-900 to-indigo-950 text-white rounded-3xl p-8 sm:p-12 shadow-xl border border-indigo-800/60">
           <div className="max-w-3xl space-y-4">
             <span className="text-xs uppercase font-bold tracking-wider text-amber-400 bg-amber-400/10 px-3 py-1 rounded-full border border-amber-400/20">
-              Our Non-Profit Mission
+              Our Mission
             </span>
             <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
               Democratizing World-Class Higher Education for Every Talented Student
