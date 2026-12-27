@@ -62,7 +62,7 @@ interface AppContextType {
 const defaultAnnouncement: AnnouncementConfig = {
   enabled: true,
   badge: '🔥 HOT 2026/2027 INTAKE',
-  text: 'Explore 74 Fully Funded International Scholarships & Study Abroad Opportunities',
+  text: 'Curated scholarship listings with links to official portals',
   linkText: 'Explore Fully Funded',
   linkUrl: '/category/fully-funded',
   bgStyle: 'primary'
@@ -120,7 +120,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     // Load scholarships
     scholarshipApi.getCountries().then(setCountries).catch(() => setCountries([]));
     scholarshipApi.getUniversities().then(setUniversities).catch(() => setUniversities([]));
-    scholarshipApi.getNews().then(setNews).catch(() => setNews([]));
+    scholarshipApi.getNews().then((items: NewsArticle[]) => setNews((items || []).map((a) => ({ ...a, author: { ...(a.author || {}), name: 'Mir Ishfaq Ahmad', role: 'Editor, ScholarBridge', avatar: '' } })))).catch(() => setNews([]));
     scholarshipApi.getAll().then(data => {
       setScholarships(data);
       setLoading(false);
