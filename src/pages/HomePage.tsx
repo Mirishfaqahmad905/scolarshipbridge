@@ -122,19 +122,19 @@ export const HomePage: React.FC = () => {
           {/* Trust / Stats Metric Row */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-10 border-t border-indigo-900/60 max-w-4xl mx-auto">
             <div className="p-3 text-center">
-              <span className="block text-2xl sm:text-3xl font-black text-white">{scholarships.length || 47}</span>
+              <span className="block text-2xl sm:text-3xl font-black text-white">Curated</span>
               <span className="text-xs text-indigo-200">Listings in Directory</span>
             </div>
             <div className="p-3 text-center">
-              <span className="block text-2xl sm:text-3xl font-black text-amber-300">{countries.length}</span>
+              <span className="block text-2xl sm:text-3xl font-black text-amber-300">Multi-country</span>
               <span className="text-xs text-indigo-200">Countries Covered</span>
             </div>
             <div className="p-3 text-center">
-              <span className="block text-2xl sm:text-3xl font-black text-emerald-400">100% Free</span>
-              <span className="text-xs text-indigo-200">Zero Agent Fees</span>
+              <span className="block text-2xl sm:text-3xl font-black text-emerald-400">Free to browse</span>
+              <span className="text-xs text-indigo-200">Apply on official portals</span>
             </div>
             <div className="p-3 text-center">
-              <span className="block text-2xl sm:text-3xl font-black text-sky-300">{scholarships.filter((s) => s.fundingType === 'Fully Funded').length}</span>
+              <span className="block text-2xl sm:text-3xl font-black text-sky-300">Official links</span>
               <span className="text-xs text-indigo-200">Fully Funded Listings</span>
             </div>
           </div>
@@ -293,7 +293,7 @@ export const HomePage: React.FC = () => {
               Democratizing World-Class Higher Education for Every Talented Student
             </h2>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              We eliminate the opaque barriers in international education by providing 100% free, verified, and direct scholarship links without third-party commissions or high agency charges.
+              We eliminate the opaque barriers in international education by providing Free to browse, verified, and direct scholarship links without third-party commissions or high agency charges.
             </p>
           </div>
 
