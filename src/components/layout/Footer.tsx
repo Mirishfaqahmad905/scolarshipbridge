@@ -56,7 +56,7 @@ export const Footer: React.FC = () => {
         } else {
           setFeedback({
             type: 'success',
-            message: 'Subscribed Successfully! 🎉 You will receive verified scholarship alerts every week.'
+            message: 'Subscribed Successfully! 🎉 You will receive scholarship alerts.'
           });
         }
         setEmail('');
@@ -346,7 +346,7 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2.5 text-sm">
               <li>
                 <Link to="/services" className="hover:text-white transition-colors text-amber-200/90 font-medium">
-                  We Apply For You (Portal Submission)
+                  Application Support (Portal Submission)
                 </Link>
               </li>
               <li>
