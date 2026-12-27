@@ -89,7 +89,7 @@ const MainLayout: React.FC = () => {
           <Route path="/disclaimer" element={<AboutPage />} />
           
           {/* Fallback route */}
-          <Route path="*" element={<HomePage />} />
+          <Route path="/editorial-guides" element={<EditorialGuidesPage />} /> <Route path="/editorial-guides/:slug" element={<EditorialGuidePage />} /> <Route path="*" element={<HomePage />} />
         </Routes>
       </main>
 
