@@ -13,7 +13,7 @@ import {
 } from '../types.js';
 import { seedScholarships } from '../seed/scholarships.js'; import { scholarships2027 } from '../seed/scholarships2027.js';
 import { seedCountries } from '../seed/countries.js';
-import { seedUniversities } from '../seed/universities.js';
+import { seedUniversities } from '../seed/universities.js';import { europeItalyUniversities, europeItalyScholarships } from '../seed/europeItaly.js';
 import { seedNewsArticles } from '../seed/news.js';
 
 let initialized=false;
@@ -28,8 +28,8 @@ export async function initializeDatabase(forceSeed: boolean = false): Promise<vo
     if (JSON.stringify(normalized) !== JSON.stringify(all)) await Database.writeData('scholarships', normalized);
     await ensureStoredBanners(normalized); }
 
-  // 3. Universities
-  { const existingU:any[] = await Database.findAll('universities'); const slugs=new Set(existingU.map((u:any)=>u.slug)); const missingU=seedUniversities.filter((u:any)=>!slugs.has(u.slug)); const withThumbs=existingU.map((u:any)=>({...u,bannerImage:u.bannerImage?.startsWith('/api/')?u.bannerImage:'/api/thumbnails/university/'+u.slug+'.svg',logo:u.logo?.startsWith('/api/')?u.logo:'/api/thumbnails/university/'+u.slug+'.svg'})); if (forceSeed) await Database.writeData('universities', seedUniversities); else if (missingU.length||existingU.length===0){await Database.writeData('universities',[...withThumbs,...missingU]); console.log('[Init] Merged '+missingU.length+' new universities into MongoDB');} }
+  { const cur:any[] = await Database.findAll('scholarships'); const ids = new Set(cur.map((x:any)=>x.id)); const missing = europeItalyScholarships.filter((x:any)=>!ids.has(x.id)); if (missing.length) await Database.writeData('scholarships', [...cur, ...missing.map((x:any)=>withBanner(x))]); }   // 3. Universities
+  { const existingU:any[] = await Database.findAll('universities'); const slugs=new Set(existingU.map((u:any)=>u.slug)); const missingU=[...seedUniversities, ...europeItalyUniversities].filter((u:any)=>!slugs.has(u.slug)); const withThumbs=existingU.map((u:any)=>({...u,bannerImage:u.bannerImage?.startsWith('/api/')?u.bannerImage:'/api/thumbnails/university/'+u.slug+'.svg',logo:u.logo?.startsWith('/api/')?u.logo:'/api/thumbnails/university/'+u.slug+'.svg'})); if (forceSeed) await Database.writeData('universities', seedUniversities); else if (missingU.length||existingU.length===0){await Database.writeData('universities',[...withThumbs,...missingU]); console.log('[Init] Merged '+missingU.length+' new universities into MongoDB');} }
 
   // 4. Countries
   { const existingC:any[] = await Database.findAll('countries'); const slugs=new Set(existingC.map((c:any)=>c.slug)); const missingC=seedCountries.filter((c:any)=>c && slugs.has(c.slug)===false); const withThumbs=existingC.map((c:any)=>({...c,image:c.image?.startsWith('/api/')?c.image:'/api/thumbnails/country/'+c.slug+'.svg',bannerImage:c.bannerImage?.startsWith('/api/')?c.bannerImage:'/api/thumbnails/country/'+c.slug+'.svg'})); if (forceSeed) await Database.writeData('countries', seedCountries); else if (missingC.length||existingC.length===0){await Database.writeData('countries',[...withThumbs,...missingC]); console.log('[Init] Merged '+missingC.length+' new countries into MongoDB');} }
