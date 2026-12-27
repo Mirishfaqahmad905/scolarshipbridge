@@ -7,10 +7,10 @@ export const sitemapRobotsRouter = Router();
 // ==========================================
 // DYNAMIC SITEMAP.XML
 // ==========================================
-sitemapRobotsRouter.get('/sitemap.xml', async (req: Request, res: Response) => {
+sitemapRobotsRouter.get(['/sitemap.xml', '/api/sitemap.xml'], async (req: Request, res: Response) => {
   try {
-    const settings = await Database.readData<SettingsData>('settings', { siteUrl: 'https://scholarbridge.org' } as any);
-    const baseUrl = settings.siteUrl?.replace(/\/$/, '') || `${req.protocol}://${req.get('host')}`;
+    const settings = await Database.readData<SettingsData>('settings', { siteUrl: 'https://scolarshipbridge.vercel.app' } as any);
+    const baseUrl = 'https://scolarshipbridge.vercel.app';
 
     const [scholarships, posts, universities, countries, categories] = await Promise.all([
       Database.findAll<ScholarshipRecord>('scholarships'),
@@ -28,7 +28,7 @@ sitemapRobotsRouter.get('/sitemap.xml', async (req: Request, res: Response) => {
       { loc: `${baseUrl}/news`, priority: '0.8', changefreq: 'daily' },
       { loc: `${baseUrl}/calendar`, priority: '0.7', changefreq: 'daily' },
       { loc: `${baseUrl}/about`, priority: '0.6', changefreq: 'monthly' },
-      { loc: `${baseUrl}/contact`, priority: '0.6', changefreq: 'monthly' }
+      { loc: `${baseUrl}/contact`, priority: '0.6', changefreq: 'monthly' }, { loc: `${baseUrl}/opportunities`, priority: '0.9', changefreq: 'daily' }, { loc: `${baseUrl}/guides`, priority: '0.9', changefreq: 'weekly' }, { loc: `${baseUrl}/services`, priority: '0.7', changefreq: 'monthly' }, { loc: `${baseUrl}/privacy`, priority: '0.3', changefreq: 'yearly' }, { loc: `${baseUrl}/terms`, priority: '0.3', changefreq: 'yearly' }, { loc: `${baseUrl}/disclaimer`, priority: '0.3', changefreq: 'yearly' }, { loc: `${baseUrl}/editorial-policy`, priority: '0.4', changefreq: 'yearly' }, { loc: `${baseUrl}/editorial-guides`, priority: '0.8', changefreq: 'weekly' }, { loc: `${baseUrl}/editorial-guides/how-to-check-a-scholarship-is-real`, priority: '0.7', changefreq: 'monthly' }, { loc: `${baseUrl}/editorial-guides/statement-of-purpose-structure-that-works`, priority: '0.7', changefreq: 'monthly' }, { loc: `${baseUrl}/editorial-guides/fully-funded-vs-partial-scholarship-budget`, priority: '0.7', changefreq: 'monthly' }
     ];
 
     const scholarshipUrls = scholarships
@@ -93,10 +93,10 @@ sitemapRobotsRouter.get('/sitemap.xml', async (req: Request, res: Response) => {
 // ==========================================
 // ROBOTS.TXT
 // ==========================================
-sitemapRobotsRouter.get('/robots.txt', async (req: Request, res: Response) => {
+sitemapRobotsRouter.get(['/robots.txt', '/api/robots.txt'], async (req: Request, res: Response) => {
   try {
-    const settings = await Database.readData<SettingsData>('settings', { siteUrl: 'https://scholarbridge.org' } as any);
-    const baseUrl = settings.siteUrl?.replace(/\/$/, '') || `${req.protocol}://${req.get('host')}`;
+    const settings = await Database.readData<SettingsData>('settings', { siteUrl: 'https://scolarshipbridge.vercel.app' } as any);
+    const baseUrl = 'https://scolarshipbridge.vercel.app';
 
     const txt = [
       'User-agent: *',
