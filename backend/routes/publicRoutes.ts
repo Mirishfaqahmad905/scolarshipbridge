@@ -19,14 +19,14 @@ import {
   MediaRecord
 } from '../types.js';
 
-export const publicRouter = Router();
+import { verifiedOnly, isVerifiedReal, sanitizeScholarship } from '../services/verifiedFilter.js';export const publicRouter = Router();
 
 // ==========================================
 // SCHOLARSHIPS (PUBLIC)
 // ==========================================
 publicRouter.get('/scholarships', async (req: Request, res: Response) => {
   try {
-    const list = (await Database.findAll<ScholarshipRecord>('scholarships')).map((s:any)=>withBanner(s));
+    const list = verifiedOnly(await Database.findAll<ScholarshipRecord>('scholarships')).map((s:any)=>withBanner(s));
     
     // Query params
     const search = ((req.query.search || req.query.q || '') as string).toLowerCase().trim();
@@ -176,7 +176,7 @@ publicRouter.get('/scholarships', async (req: Request, res: Response) => {
 publicRouter.get('/scholarships/:slug', async (req: Request, res: Response) => {
   try {
     const { slug } = req.params;
-    const list = (await Database.findAll<ScholarshipRecord>('scholarships')).map((s:any)=>withBanner(s));
+    const list = verifiedOnly(await Database.findAll<ScholarshipRecord>('scholarships')).map((s:any)=>withBanner(s));
     const item = list.find((s) => s.slug === slug || s.id === slug);
 
     if (!item) {
