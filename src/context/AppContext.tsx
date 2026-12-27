@@ -80,7 +80,7 @@ const defaultFilters: FilterState = {
   ielts: 'all',
   fee: 'all',
   deadlineStatus: 'all',
-  sortBy: 'newest'
+  sortBy: 'deadline'
 };
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
