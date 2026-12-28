@@ -98,7 +98,7 @@ apiClient.interceptors.response.use(
   }
 );
 
-export const scholarshipApi = {
+const asArray = (v: any): string[] => Array.isArray(v) ? v.filter(Boolean).map(String) : v ? [String(v)] : []; export const normalizeScholarship = (raw: any): Scholarship => { const s = raw || {}; return { ...s, id: s.id || s._id || s.slug || '', slug: s.slug || s.id || '', title: s.title || 'Untitled', organization: s.organization || s.provider || s.university || '', provider: s.provider || s.university || '', university: s.university || s.provider || '', country: s.country || '', city: s.city || '', region: s.region || '', category: s.category || 'Scholarship', degreeLevels: asArray(Array.isArray(s.degreeLevels) && s.degreeLevels.length ? s.degreeLevels : s.degreeLevel), fields: asArray(s.fields), tags: asArray(s.tags), benefits: asArray(s.benefits), requirements: asArray(s.requirements), documents: asArray(s.documents), applicationSteps: Array.isArray(s.applicationSteps) ? s.applicationSteps : [], faq: Array.isArray(s.faq) ? s.faq : [], fundingType: s.fundingType || s.funding || 'Fully Funded', fundingAmount: s.fundingAmount || s.amount || s.stipend || '', deadline: s.deadline || '', duration: s.duration || '', description: s.description || s.summary || s.excerpt || '', applicationUrl: s.applicationUrl || s.applyLink || s.officialWebsite || '', officialWebsite: s.officialWebsite || s.applicationUrl || s.applyLink || '', image: s.image || '', status: s.status || 'published', views: s.views || 0, bookmarksCount: s.bookmarksCount || 0, featured: !!s.featured, popular: !!s.popular, verified: !!s.verified, author: s.author && typeof s.author === 'object' ? { name: s.author.name || 'ScholarBridge Team', role: s.author.role || 'Editorial Team', avatar: s.author.avatar || '' } : { name: String(s.author || 'ScholarBridge Team'), role: 'Editorial Team', avatar: '' }, eligibleCountries: asArray(s.eligibleCountries?.length ? s.eligibleCountries : s.eligibleNationalities), eligibleNationalities: asArray(s.eligibleNationalities?.length ? s.eligibleNationalities : s.eligibleCountries), eligibility: s.eligibility && typeof s.eligibility === 'object' ? { nationalityRequirement: '', academicRequirement: '', otherRequirements: '', ...s.eligibility, languageRequirements: { ieltsRequired: !!s.eligibility.languageRequirements?.ieltsRequired, englishProficiencyCertificateAccepted: !!s.eligibility.languageRequirements?.englishProficiencyCertificateAccepted, ...(s.eligibility.languageRequirements || {}) } } : { nationalityRequirement: String(s.eligibility || ''), academicRequirement: '', otherRequirements: '', languageRequirements: { ieltsRequired: false, englishProficiencyCertificateAccepted: false } }, greRequired: !!s.greRequired, applicationFee: s.applicationFee || 'Free' } as Scholarship; }; export const scholarshipApi = {
   /**
    * Fetch all scholarships with optional query filters
    */
@@ -110,7 +110,7 @@ export const scholarshipApi = {
           ...filters
         }
       });
-      if (response.data && response.data.success && Array.isArray(response.data.data)) {
+      if (response.data && response.data.success && Array.isArray(response.data.data)) { return response.data.data.map(normalizeScholarship); } if (false) {
         return response.data.data;
       }
       return [];
@@ -126,7 +126,7 @@ export const scholarshipApi = {
   getBySlug: async (slug: string): Promise<Scholarship | null> => {
     try {
       const response = await apiClient.get(`/scholarships/${slug}`);
-      if (response.data && response.data.success && response.data.data) {
+      if (response.data && response.data.success && response.data.data) { return normalizeScholarship(response.data.data); } if (false) {
         return response.data.data;
       }
       const list = await scholarshipApi.getAll();
@@ -183,7 +183,7 @@ export const scholarshipApi = {
    * Filter and sort scholarships in-memory
    */
   filterScholarships: (scholarships: Scholarship[], filters: FilterState): Scholarship[] => {
-    return scholarships.filter((item) => {
+    return (scholarships || []).map(normalizeScholarship).filter((item) => {
       if (filters.search) {
         const q = filters.search.toLowerCase();
         const matchesTitle = item.title.toLowerCase().includes(q);
